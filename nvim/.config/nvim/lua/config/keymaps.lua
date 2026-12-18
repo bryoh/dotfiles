@@ -84,6 +84,7 @@ map("n", "<localleader>hu", function() Snacks.picker.undo() end, { desc = "Undo 
 --==============================================================================
 
 map("n", "<localleader>s", "", { desc = "Search and Replace" })
+map("n", "<localleader>sc", function() Snacks.picker.commands() end, { desc = "Commands" })
 map("n", "<localleader>ss", function() Snacks.picker.search_history() end, { desc = "Search history" })
 map("n", "<localleader>sr", function() require("search_replace").toggle() end, { desc = "Search and replace sidebar" })
 map("n", "<localleader>sw", function() require("search_replace").open({ word = true }) end, { desc = "Search current word" })
@@ -113,11 +114,13 @@ map("n", "<localleader>mi", "<cmd>e 00\\ Inbox/<cr>", { desc = "Open Obsidian In
 
 -- PARA Project Searchers (using Snacks.picker for stability on NVIM dev)
 local vault_path = vim.g.obsidian_vault
+local projects = { "CRA", "Galileo", "Metrics", "Prompts", "Learning", "Visionaries" }
 map("n", "<localleader>mjc", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/CRA" }) end, { desc = "Search CRA Notes" })
 map("n", "<localleader>mjg", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Galileo" }) end, { desc = "Search Galileo Notes" })
 map("n", "<localleader>mjm", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Metrics" }) end, { desc = "Search Metrics Notes" })
 map("n", "<localleader>mjp", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Prompts" }) end, { desc = "Search AI Prompts" })
 map("n", "<localleader>mjl", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Learning" }) end, { desc = "Search Learning Notes" })
+map("n", "<localleader>mjv", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Visionaries" }) end, { desc = "Search Visionaries Notes" })
 
 -- PARA Project Note Creation
 map("n", "<localleader>mcc", ":ObsidianNew 20\\ Projects/CRA/", { desc = "Create note in CRA" })
@@ -125,6 +128,7 @@ map("n", "<localleader>mcg", ":ObsidianNew 20\\ Projects/Galileo/", { desc = "Cr
 map("n", "<localleader>mcm", ":ObsidianNew 20\\ Projects/Metrics/", { desc = "Create note in Metrics" })
 map("n", "<localleader>mcp", ":ObsidianNew 20\\ Projects/Prompts/", { desc = "Create note in Prompts" })
 map("n", "<localleader>mcl", ":ObsidianNew 20\\ Projects/Learning/", { desc = "Create note in Learning" })
+map("n", "<localleader>mcv", ":ObsidianNew 20\\ Projects/Visionaries/", { desc = "Create note in Visionaries" })
 
 -- Move note to project
 vim.api.nvim_create_user_command("ObsidianMove", function(opts)
@@ -133,7 +137,7 @@ vim.api.nvim_create_user_command("ObsidianMove", function(opts)
   local filename = vim.fn.fnamemodify(current_file, ":t")
   local new_path = vault_path .. "/20 Projects/" .. target .. "/" .. filename
 
-  if vim.bo.modified or not vim.tbl_contains({ "CRA", "Galileo", "Metrics", "Prompts", "Learning" }, target)
+  if vim.bo.modified or not vim.tbl_contains(projects, target)
     or filename == "" or vim.uv.fs_stat(new_path) or not vim.startswith(current_file, vault_path .. "/") then
     vim.notify("Save the note first and check that the destination is free.", vim.log.levels.WARN)
     return
@@ -143,7 +147,7 @@ vim.api.nvim_create_user_command("ObsidianMove", function(opts)
   vim.api.nvim_buf_set_name(0, new_path)
 end, {
   nargs = 1,
-  complete = function() return { "CRA", "Galileo", "Metrics", "Prompts", "Learning" } end
+  complete = function() return projects end
 })
 map("n", "<localleader>mv", ":ObsidianMove ", { desc = "Move note to Project" })
 

@@ -2,6 +2,7 @@
 # Ranger gives us the path, preview width, height, cache path and image toggle.
 path=$1
 width=$2
+height=$3
 cache=$4
 images=$5
 [ -f "$path" ] && [ -r "$path" ] || exit 1
@@ -9,6 +10,15 @@ mime=$(file --mime-type -Lb -- "$path") || exit 1
 
 # Keep previews bounded, especially when jumping through large directories.
 trim() { head -c 262144 | head -n 200; }
+# Symbol previews work inside tmux and WSLg without an X11 image overlay.
+case "$mime" in
+    image/svg+xml) ;;
+    image/*)
+        if command -v chafa >/dev/null; then
+            chafa --format=symbols --size="${width}x${height}" -- "$path" && exit 5
+        fi ;;
+esac
+
 if [ "$images" = True ]; then
     case "$mime" in
         image/svg+xml) ;;  # Show the XML without running a converter.

@@ -109,6 +109,7 @@ paste() { dot-clipboard paste }
 [[ $OSTYPE != linux* ]] || alias xclip='xclip -selection clipboard'
 alias downloads='cd "$HOME/Downloads"' documents='cd "$HOME/Documents"' nyamu='cd "$HOME"'
 dotfiles() { cd "$_dot_repo" }
+fungua_notes() { cd "${OBSIDIAN_VAULT:-$HOME/Documents/vault/work}" }
 if [[ -n $WSL_DISTRO_NAME || -n $WSL_INTEROP ]] || grep -qi microsoft /proc/version 2>/dev/null; then
   source "$_dot_repo/profiles/wsl.zsh"
 fi
