@@ -27,6 +27,8 @@ require("lazy").setup({
     { import = "lazyvim.plugins.extras.editor.refactoring" },
     { import = "lazyvim.plugins.extras.util.octo" },
     { import = "lazyvim.plugins.extras.vscode" },
+    { "gbprod/yanky.nvim", enabled = false },
+    { "jay-babu/mason-nvim-dap.nvim", event = "VeryLazy" },
     { import = "plugins" },
     { import = "plugins.lsp" },
     { import = "plugins.spectre" },

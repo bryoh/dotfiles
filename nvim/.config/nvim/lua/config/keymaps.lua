@@ -65,9 +65,14 @@ map("n", "<localleader>hu", function() Snacks.picker.undo() end, { desc = "Undo 
 --==============================================================================
 
 map("n", "<localleader>s", "", { desc = "Search and Replace" })
-map("n", "<localleader>ss", function() Snacks.picker.search_history() end, { desc = "Search history" })
-map("v", "<localleader>sw", function() require("spectre").open_visual() end, { desc = "Search selection" })
-map("n", "<localleader>sf", function() require("spectre").open_file_search({ select_word = false }) end, { desc = "Search current file" })
+map("n", "<localleader>sr", function() require("spectre").open({ is_insert_mode = true }) end, { desc = "Replace in workspace" })
+map("n", "<localleader>sw", function() require("spectre").open_visual({ select_word = true, is_insert_mode = true }) end, { desc = "Replace word in workspace" })
+map("v", "<localleader>sw", function() require("spectre").open_visual({ is_insert_mode = true }) end, { desc = "Replace selection in workspace" })
+map("n", "<localleader>sf", function()
+  require("spectre").open_file_search({ select_word = true, is_insert_mode = true })
+end, { desc = "Replace word in current file" })
+map("n", "<localleader>sF", function() require("spectre").open_file_search({ is_insert_mode = true }) end, { desc = "Replace in current file" })
+map("n", "<localleader>sc", function() Snacks.picker.commands() end, {desc = "Commands"})
 
 -- Add a localleader keymap to remove empty lines with confirmation on the visually selected files
 map("v", "<localleader>r", function() vim.cmd("'<,'>s/^\\s*$\n//gc") end, { desc = "Remove empty lines (selection)" })
@@ -103,6 +108,7 @@ map("n", "<localleader>mjg", function() Snacks.picker.files({ cwd = vault_path .
 map("n", "<localleader>mjm", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Metrics" }) end, { desc = "Search Metrics Notes" })
 map("n", "<localleader>mjp", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Prompts" }) end, { desc = "Search AI Prompts" })
 map("n", "<localleader>mjl", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Learning" }) end, { desc = "Search Learning Notes" })
+map("n", "<localleader>mjv", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Visionaries" }) end, { desc = "Search Visionaries Notes" })
 
 -- PARA Project Note Creation
 map("n", "<localleader>mcc", ":ObsidianNew 20\\ Projects/CRA/", { desc = "Create note in CRA" })
@@ -110,6 +116,7 @@ map("n", "<localleader>mcg", ":ObsidianNew 20\\ Projects/Galileo/", { desc = "Cr
 map("n", "<localleader>mcm", ":ObsidianNew 20\\ Projects/Metrics/", { desc = "Create note in Metrics" })
 map("n", "<localleader>mcp", ":ObsidianNew 20\\ Projects/Prompts/", { desc = "Create note in Prompts" })
 map("n", "<localleader>mcl", ":ObsidianNew 20\\ Projects/Learning/", { desc = "Create note in Learning" })
+map("n", "<localleader>mcv", ":ObsidianNew 20\\ Projects/Visionaries/", { desc = "Create note in Visionaries" })
 
 -- Move note to project
 vim.api.nvim_create_user_command("ObsidianMove", function(opts)
@@ -122,7 +129,7 @@ vim.api.nvim_create_user_command("ObsidianMove", function(opts)
   vim.cmd("e " .. new_path)
 end, {
   nargs = 1,
-  complete = function() return { "CRA", "Galileo", "Metrics", "Prompts", "Learning" } end
+  complete = function() return { "CRA", "Galileo", "Metrics", "Prompts", "Learning", "Visionaries" } end
 })
 map("n", "<localleader>mv", ":ObsidianMove ", { desc = "Move note to Project" })
 
