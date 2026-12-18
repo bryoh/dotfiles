@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Search the active tmux shortcuts without executing the selected command."""
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+
+def tmux(*args):
+    return subprocess.check_output(["tmux", *args], text=True).strip()
+
+
+def bindings(table):
+    # list-keys -N alone omits unannotated bindings, including most plugins.
+    notes = {}
+    for line in tmux("list-keys", "-N", "-T", table).splitlines():
+        key, _, note = line.partition(" ")
+        notes[key] = note.strip()
+    for line in tmux("list-keys", "-T", table).splitlines():
+        key, command = line.split("-T " + table, 1)[1].split(None, 1)
+        key = re.sub(r"\\(.)", r"\1", key)
+        yield key, command, notes.get(key)
+
+
+def key_name(key):
+    modifier, sep, letter = key.partition("-")
+    if sep and modifier in ("C", "M", "S"):
+        if modifier == "C" and len(letter) == 1:
+            letter = letter.upper()
+        return {"C": "Ctrl+", "M": "Alt+", "S": "Shift+"}[modifier] + letter
+    return {
+        "PPage": "PageUp", "NPage": "PageDown", "BSpace": "Backspace", "DC": "Delete",
+        "Escape": "Esc", "MouseDown1Pane": "Click", "MouseDrag1Pane": "Drag",
+        "MouseDragEnd1Pane": "Release", "DoubleClick1Pane": "2 clicks",
+        "TripleClick1Pane": "3 clicks", "WheelUpPane": "Wheel up", "WheelDownPane": "Wheel down",
+    }.get(key, key)
+
+
+# Order common actions first within each group. A leading [ means copy mode.
+GROUPS = {
+    "Links": "u g [s C-u [o",
+    "Search": "/ C-f C-g C-d M-i M-h F f",
+    "Clipboard": "y Y C-c C-v = #",
+    "Panes": "h j k l C-h C-j C-k C-a H J K L | - % \" \\ _ o ; q z x ! { } m M E C-o M-o Up Down Left Right",
+    "Windows": "c BSpace n p C-n C-p w , & . < > ' M-n M-p Space M-1 M-2 M-3 M-4 M-5 M-6 M-7 1 2 3 4 5 6 7 8 9 0",
+    "Sessions": "O s $ d D ( ) C-s C-r",
+    "Plugins": "I U M-u",
+    "Tmux": "? [ ] r R :",
+    "Copy mode": "[Space [Enter [y [Y [q [Escape [/ [? [n [N [v [V",
+}
+PREFIX_NOTES = {
+    "C-u": "URLs in scrollback  ·  n/N cycle, o opens",
+    "/": "Search scrollback with a regular expression",
+    "C-f": "Find file paths", "C-g": "Find files in Git status",
+    "C-d": "Find numbers", "M-i": "Find IP addresses", "M-h": "Find Git hashes",
+    "F": "Search tmux actions with fzf", "O": "Switch sessions with SessionX",
+    "y": "Copy the command line to the clipboard", "Y": "Copy the working directory",
+    "C-s": "Save sessions with Resurrect", "C-r": "Restore saved sessions",
+    "I": "Install TPM plugins", "U": "Update TPM plugins", "M-u": "Remove unused TPM plugins",
+    "R": "Reload tmux configuration", "c": "New window in the current directory",
+    "C-l": "Send Ctrl+L to the application",
+    "C-n": "Next window", "C-p": "Previous window",
+    "<": "Move window left", ">": "Move window right",
+    "|": "Split left and right", "%": "Split left and right",
+    "-": "Split top and bottom", '"': "Split top and bottom",
+    "\\": "Split across the full height", "_": "Split across the full width",
+}
+COPY_NOTES = {
+    "s": "Flash jump  ·  type text, then a pink label",
+    "o": "Open selected link or file", "C-o": "Open selection in the editor",
+    "y": "Copy selection to the clipboard", "Y": "Copy and paste selection",
+    "M-y": "Copy to clipboard and paste", "!": "Copy without line breaks",
+    "n": "Next match", "N": "Previous match", "q": "Leave copy mode", "C-c": "Leave copy mode",
+    "Enter": "Copy selection to the tmux buffer", "A": "Append selection to buffer",
+    "D": "Copy to end of line", "Space": "Start selection", "Escape": "Clear selection",
+    "/": "Search forward", "?": "Search backward", ":": "Go to line number",
+    "0": "Start of line", "#": "Search backward for word", "*": "Search forward for word",
+    "f": "Jump to character", "F": "Jump back to character",
+    "t": "Jump before character", "T": "Jump back after character",
+    "MouseDown1Pane": "Select pane", "MouseDrag1Pane": "Begin selection",
+    "MouseDragEnd1Pane": "Copy dragged selection to primary clipboard",
+    "DoubleClick1Pane": "Copy word", "TripleClick1Pane": "Copy line",
+}
+DIRECTIONS = {"-L": "left", "-R": "right", "-U": "up", "-D": "down"}
+
+
+def describe(table, key, command):
+    focus = re.search(r"select-pane (-[LRUDl])", command)
+    if focus:
+        pane = "Vim or tmux pane" if table == "root" else "pane"
+        return "Focus " + pane + " " + DIRECTIONS.get(focus[1], "previously used")
+    resize = re.fullmatch(r"resize-pane (-[LRUD])(?: (\d+))?", command)
+    if resize:
+        return f"Resize pane {DIRECTIONS[resize[1]]} by {resize[2] or 1}"
+    if table == "prefix":
+        return PREFIX_NOTES.get(key, command)
+    if table == "copy-mode-vi":
+        if key in COPY_NOTES:
+            return COPY_NOTES[key]
+        if key.isdigit():
+            return "Start a repeat count"
+        if command.startswith(("send-keys -X ", "send-keys -FX ")):
+            return command.split()[2].replace("-", " ").capitalize()
+    return command
+
+
+def shortcuts():
+    prefix = key_name(tmux("display-message", "-p", "#{prefix}"))
+    groups = {name: [] for name in (*GROUPS, "Direct")}
+    order = {key: (group, rank) for group, keys in GROUPS.items()
+             for rank, key in enumerate(keys.split())}
+    for table, sequence in (("prefix", prefix), ("copy-mode-vi", prefix + " ["), ("root", "")):
+        for key, command, note in bindings(table):
+            if table == "root":
+                if key.endswith(("Pane", "Status", "StatusLeft", "Border")):
+                    continue
+                group, rank = "Direct", 0
+            elif table == "copy-mode-vi":
+                group, rank = order.get("[" + key, ("Copy mode", 100))
+            elif re.fullmatch("[CMS]-(Up|Down|Left|Right)", key):
+                group, rank = "Panes", 100
+            else:
+                group, rank = order.get(key, ("Tmux", 100))
+            keys = (sequence + " " + key_name(key)).strip()
+            groups[group].append((rank, keys, note or describe(table, key, command)))
+
+    for group, entries in groups.items():
+        for _, keys, text in sorted(entries, key=lambda entry: entry[0]):
+            yield keys, group, text
+
+
+def main():
+    rows = list(shortcuts())
+    if not sys.stdout.isatty() or not shutil.which("fzf"):
+        listing = "".join(f"{keys:<20} {group:<11} {text}\n" for keys, group, text in rows)
+        if sys.stdout.isatty():
+            subprocess.run(["less", "-i"], input=listing, text=True)
+        else:
+            print(listing, end="")
+        return
+
+    width = shutil.get_terminal_size().columns
+    key_width = 13 if width < 80 else 16
+    lines = []
+    for keys, group, text in rows:
+        line = f"\033[1;38;5;212m{keys:<{key_width}}\033[0m  \033[38;5;110m{group:<10}\033[0m  {text}"
+        lines.append(line)
+    picker = subprocess.run([
+        "fzf", "--ansi", "--exact", "--no-sort", "--layout=reverse", "--info=inline-right", "--cycle", "--wrap",
+        "--prompt=Search  › ", "--pointer=›", "--bind=ctrl-j:down,ctrl-k:up",
+        "--ghost=Try flash, URL or panes",
+        "--color=fg+:255,bg+:24,hl:222,hl+:222,prompt:117,pointer:212,info:110",
+        f"--header={'Keys':<{key_width}}  Group       Action",
+        "--footer=" + ("↑↓  Move     Enter  Show shortcut in bar     Esc  Close" if width >= 60
+                       else "Enter  Show keys    Esc  Close"),
+    ], input="\n".join(lines), text=True, stdout=subprocess.PIPE,
+       env={**os.environ, "FZF_DEFAULT_OPTS": "", "FZF_DEFAULT_OPTS_FILE": ""})
+    if picker.returncode == 0 and picker.stdout:
+        client = ["-c", os.environ["KEYS_CLIENT"]] if os.getenv("KEYS_CLIENT") else []
+        reminder = re.sub(r" {2,}", "   ", picker.stdout.strip())
+        tmux("display-message", *client, "-d", "6000", "-l", reminder)
+
+
+if __name__ == "__main__":
+    main()

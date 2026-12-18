@@ -10,6 +10,10 @@ Alt+/ or Super+/    Release the keys, then follow the hints in i3bar.
 Terminals with tmux    Alt+/ then T
   X  XFCE Terminal (Alt+G)   U  URxvt
   Both join the same main session, creating it if needed.
+  Press ] then ? to search tmux shortcuts. Enter shows a reminder.
+  Inside tmux, press ] then u to open a link or ] then g to copy a
+  URL, path or Git hash. Type the pink label. Esc cancels.
+  Press ] then [ then s to search visible text and jump by label.
 
 Clipboard and snipping    Alt+/ then C
   H  History (Alt+V)         Type to search, Enter to copy, then paste

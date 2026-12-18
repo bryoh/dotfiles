@@ -41,6 +41,23 @@ Press **Alt+/** or **Super+/**, release both keys, then follow the hints in i3ba
 
 Both tmux launchers attach to the session named `main`, creating it if needed.
 
+### Keyboard links and jumps inside tmux
+
+Press and release `]` first. The [tmux shortcuts](../tmux/.tmux.conf) work in either terminal.
+
+Press `]` → `?` to search by shortcut, group or action. Try `flash`, `URL` or `panes`. Use the arrow keys to move. `Enter` shows the selected shortcut in the status bar for six seconds without running it. `Esc` closes the menu. Sequences starting with `]` → `[` use copy mode. Shortcuts in the **Direct** group work without the prefix.
+
+| Sequence | Action |
+| --- | --- |
+| `]` → `u` → label | Open a visible HTTP or HTTPS link in the default browser |
+| `]` → `g` → label | Copy a URL, file path or Git hash to the clipboard |
+| `]` → `[` → `s` → search text → label | Jump to text in the visible pane. Press `Enter` for the nearest match |
+| `]` → `Ctrl+U` | Search URLs in scrollback. Use `n` and `N` to cycle, then `o` to open |
+
+[tmux-fingers](https://github.com/Morantron/tmux-fingers) places pink labels over the start of matches. [tmux-flash](https://github.com/AndreVicencio/tmux-flash) puts them after the search text. Press `Esc` to cancel either picker. After a Flash jump, press `q` to leave copy mode.
+
+For a fresh ARM64 Linux installation, build tmux-fingers in `~/.tmux/plugins/tmux-fingers` with `shards build tmux-fingers --release --production` using Crystal 1.19 or newer and a C toolchain. Reload tmux with `]` → `r`. Flash uses Python 3.
+
 ## Clipboard and snipping
 
 | Direct shortcut | After Alt+/ | Action |

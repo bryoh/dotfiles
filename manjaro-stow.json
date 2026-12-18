@@ -57,7 +57,8 @@
     "tmux",
     ".",
     [
-      ".tmux.conf"
+      ".tmux.conf",
+      ".config/tmux/keys"
     ]
   ],
   [
