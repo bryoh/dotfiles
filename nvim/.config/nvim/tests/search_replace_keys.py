@@ -216,6 +216,14 @@ def main():
                     assert compact_height >= 3, f"Expanded filters leave only {compact_height} result rows"
                     nvim.keys("<A-g>")
                     nvim.wait('not visible("include")', "compact filters collapse")
+                # Results can appear while the preview is still running. Ctrl-C
+                # during that work can interrupt it before the input gets focus.
+                nvim.wait(
+                    'vim.fn.mode() == "i" and vim.api.nvim_get_current_buf() == buf("search") '
+                    'and vim.fn.maparg("<C-c>", "i") ~= "" '
+                    'and lines("action"):find("Replace 3 lines / 2 files", 1, true) ~= nil',
+                    "resized search input and preview are ready",
+                )
                 nvim.keys("<C-c>")
                 nvim.wait('not visible("results")', "Ctrl-c closes from insert mode")
                 assert nvim.lua('return vim.api.nvim_buf_get_name(0)') == str(fixture / "original.txt")
