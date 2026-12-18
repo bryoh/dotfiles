@@ -1,0 +1,18 @@
+{
+  "darwin-arm64": {
+    "url": "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-aarch64-apple-darwin.tar.gz",
+    "sha256": "7883851c1e442d13745b3a1c83c18a760869e55519e6e85177c359faf48d29f1"
+  },
+  "linux-aarch64": {
+    "url": "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-aarch64-unknown-linux-musl.tar.gz",
+    "sha256": "d30d089b12d00802d01cb5c87a5a74b2259feee045b4fef75956249910c08f34"
+  },
+  "darwin-x86_64": {
+    "url": "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-apple-darwin.tar.gz",
+    "sha256": "e1c337222f6f89d53a49ac68c06588c399e83480369689393cf5209f857b1672"
+  },
+  "linux-x86_64": {
+    "url": "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-unknown-linux-musl.tar.gz",
+    "sha256": "8b101f60fcd7a3792e5788f92477f9e5d77ab7aa57f30ab25e244fbf7bac6aa7"
+  }
+}

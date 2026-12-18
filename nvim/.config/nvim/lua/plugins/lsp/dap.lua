@@ -24,6 +24,8 @@ return {
         dap.configurations.cpp = {{ name = "Launch with LLDB", type = "lldb", request = "launch",
           program = function() return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file") end,
           cwd = vim.fn.getcwd(), stopOnEntry = false }}
+        dap.configurations.c = dap.configurations.cpp
+        dap.configurations.rust = dap.configurations.cpp
       end
 
       -- Keymaps

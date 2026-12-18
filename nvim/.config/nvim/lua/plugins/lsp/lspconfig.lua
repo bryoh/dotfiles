@@ -101,6 +101,7 @@ return {
     })
 
     setup_lsp("pyright")
+    setup_lsp("ts_ls")
     setup_lsp("gopls")
     setup_lsp("jdtls")
     setup_lsp("html")

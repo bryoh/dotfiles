@@ -1,0 +1,50 @@
+[workspace]
+name = "dotfiles-development"
+channels = ["conda-forge"]
+platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64"]
+
+[feature.python.dependencies]
+python = "3.13.*"
+pyright = "==1.1.414"
+ruff = "==0.17.8"
+debugpy = "==1.8.22"
+nodejs = "==24.24.0"
+
+[feature.cpp.dependencies]
+clang-tools = "==22.1.8"
+clang-format = "==22.1.8"
+lldb = "==22.1.8"
+
+[feature.go.dependencies]
+go = "==1.27.5"
+gopls = "==0.23.0"
+delve = "==1.27.2"
+
+[feature.rust.dependencies]
+rust = "==1.100.1"
+rust-analyzer = "==2026.08.24"
+lldb = "==22.1.8"
+
+[feature.web.dependencies]
+nodejs = "26.*"
+typescript = "6.*"
+typescript-language-server = "==6.1.0"
+prettier = "==3.10.3"
+
+[feature.lua.dependencies]
+lua-language-server = "==3.19.4"
+stylua = "==2.7.0"
+
+[feature.docker.dependencies]
+nodejs = "26.*"
+dockerfile-language-server-nodejs = "==0.15.0"
+bash-language-server = "==5.6.0"
+
+[environments]
+python = ["python"]
+cpp = ["cpp"]
+go = ["go"]
+rust = ["rust"]
+web = ["web"]
+lua = ["lua"]
+docker = ["docker"]

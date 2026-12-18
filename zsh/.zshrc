@@ -13,7 +13,7 @@ typeset -U path PATH fpath FPATH
 if [[ $OSTYPE == darwin* ]]; then
   source "$_dot_repo/profiles/macos.zsh"
 fi
-path=("$_dot_runtime/bin" "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.yarn/bin"
+path=("$_dot_runtime/bin" "$HOME/.local/share/dotfiles/development/current/bin" "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.yarn/bin"
       "$HOME/.config/yarn/global/node_modules/.bin" /usr/local/go/bin /usr/local/bin $path)
 [[ -n $TERM && $TERM != dumb ]] || return
 if [[ -z $JAVA_HOME ]] && (( $+commands[java] )); then
