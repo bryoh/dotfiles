@@ -30,7 +30,15 @@ typeset -g _local_plugins="$_dot_runtime/zsh"
 [[ -d $_local_plugins ]] || _local_plugins="$HOME/.local/share/zsh/plugins"
 [[ -d $ZSH_CACHE_DIR ]] || mkdir -p -m 700 -- "$ZSH_CACHE_DIR"
 typeset -g GITSTATUS_AUTO_INSTALL=0 POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
-[[ ! -r "$_local_plugins/powerlevel10k/powerlevel10k.zsh-theme" ]] || source "$_local_plugins/powerlevel10k/powerlevel10k.zsh-theme"
+if [[ -r "$_local_plugins/powerlevel10k/powerlevel10k.zsh-theme" ]]; then
+  if [[ -o monitor ]]; then
+    source "$_local_plugins/powerlevel10k/powerlevel10k.zsh-theme"
+  else
+    # A cached terminal prompt starts gitstatus with job control. Zsh -ic
+    # without a terminal (for example, dot keys) cannot enable job control.
+    XDG_CACHE_HOME="$ZSH_CACHE_DIR" source "$_local_plugins/powerlevel10k/powerlevel10k.zsh-theme"
+  fi
+fi
 source "$_dot_repo/zsh/.p10k.zsh"
 
 # Include extra completion definitions before building the daily cache.
@@ -109,6 +117,15 @@ paste() { dot-clipboard paste }
 [[ $OSTYPE != linux* ]] || alias xclip='xclip -selection clipboard'
 alias downloads='cd "$HOME/Downloads"' documents='cd "$HOME/Documents"' nyamu='cd "$HOME"'
 dotfiles() { cd "$_dot_repo" }
+dot() {
+  case "$1" in
+    keys) DOT_ALIASES="${(Fok)aliases}" "$_dot_repo/dot" "$@" ;;
+    doctor|status|update|rollback|install|clean|edit|--help|-h|"") "$_dot_repo/dot" "$@" ;;
+    *) # Preserve Graphviz commands such as dot -Tsvg.
+      if (( $+commands[dot] )); then command dot "$@"
+      else "$_dot_repo/dot" "$@"; fi ;;
+  esac
+}
 fungua_notes() { cd "${OBSIDIAN_VAULT:-$HOME/Documents/vault/work}" }
 if [[ -n $WSL_DISTRO_NAME || -n $WSL_INTEROP ]] || grep -qi microsoft /proc/version 2>/dev/null; then
   source "$_dot_repo/profiles/wsl.zsh"

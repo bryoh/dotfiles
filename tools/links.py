@@ -165,6 +165,10 @@ def main():
     args = parser.parse_args()
     try:
         profile = detect_profile() if args.profile == "auto" else args.profile
+        if not (args.dry_run or args.check or args.links_only):
+            from tools import runtime
+            with runtime.exclusive():
+                return install(Path.home().resolve(), profile, False, False, False)
         return install(Path.home().resolve(), profile, args.dry_run, args.check, args.links_only)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")

@@ -109,4 +109,3 @@ def install(requested, preview=False):
     except BaseException:
         shutil.rmtree(prefix)
         raise
-

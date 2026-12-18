@@ -1,6 +1,8 @@
 """Prepare an offline Zsh, tmux and Neovim runtime, then switch it in one step."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+import fcntl
 import hashlib
 import json
 import os
@@ -31,8 +33,21 @@ RECIPES = {name: 1 for name in TOOLS if name not in ("gitstatusd", "tmux-fingers
 LOCK = digest(2, TARGET, TOOLS, PLUGINS, RECIPES)
 
 
+@contextmanager
+def exclusive():
+    # Cleanup must not remove a new build between verification and activation.
+    ROOT.mkdir(parents=True, exist_ok=True)
+    with (ROOT / ".install.lock").open("a") as file:
+        fcntl.flock(file, fcntl.LOCK_EX)
+        yield
+
+
 def checksum(file):
-    return hashlib.sha256(file.read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with file.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def download(url, sha256, cache):

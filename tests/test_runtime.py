@@ -14,7 +14,8 @@ RUNTIME = Path.home() / ".local/share/dotfiles/current"
 @unittest.skipUnless((RUNTIME / ".verified").is_file(), "run ./stow-dotfiles to test installed tools")
 class RuntimeTests(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
+        # Keep the tmux socket below the macOS Unix socket path limit.
+        temp = tempfile.TemporaryDirectory(dir="/tmp")
         self.addCleanup(temp.cleanup)
         self.home = Path(temp.name).resolve()
         self.current = self.home / ".local/share/dotfiles/current"
@@ -42,6 +43,9 @@ class RuntimeTests(unittest.TestCase):
             self.assertIn(str(self.current / "bin" / tool), output)
         self.assertIn("p10k: function", output)
         self.assertNotIn("can't change option", output)
+        output = self.command(self.current / "bin/zsh", "-ic",
+                              "alias testdot=whoami; dot keys --list testdot")
+        self.assertEqual(output.strip(), "Zsh       testdot  alias")
         output = self.command(self.current / "bin/nvim", "--headless", "-i", "NONE",
                               '+lua vim.api.nvim_exec_autocmds("User", {pattern="VeryLazy"})',
                               "+doautocmd InsertEnter",

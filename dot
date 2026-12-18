@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Manage this dotfiles checkout and its per-machine installations."""
+
+import argparse
+from contextlib import nullcontext
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tools import development, discover, links, maintenance, runtime
+
+
+def inspect(doctor):
+    profile = links.detect_profile()
+    print(f"{profile}  {runtime.TARGET}  {links.REPO}")
+    if shutil.which("git"):
+        print(maintenance.git("status", "--short", "--branch"))
+    for name, link in (("Current", runtime.CURRENT), ("Previous", runtime.PREVIOUS)):
+        print(f"{name:9} {link.resolve().name if link.is_symlink() else 'none'}")
+    print("Pinned  " + ", ".join(f"{name} {spec['version']}" for name, spec in runtime.TOOLS.items()))
+    print("Plugins  " + ", ".join(f"{len(pins)} {group}" for group, pins in runtime.PLUGINS.items()))
+    issues = []
+    if doctor:
+        for alternatives in ("stow", "git", "curl", "tar", "xz", "cc gcc clang", "make",
+                             "pkg-config", "bison yacc"):
+            if not any(shutil.which(name) for name in alternatives.split()):
+                issues.append("Missing build dependency " + " or ".join(alternatives.split()))
+        if shutil.which("pkg-config") and not shutil.which("brew"):
+            if subprocess.call(["pkg-config", "--exists", "libevent"]):
+                issues.append("Install the libevent development package")
+        if runtime.TARGET not in runtime.TOOLS["tmux-fingers"]["assets"] and not (
+            shutil.which("shards") or shutil.which("tmux-fingers")
+            or (runtime.CURRENT / "bin/tmux-fingers").is_file()
+            or (Path.home() / ".tmux/plugins/tmux-fingers/bin/tmux-fingers").is_file()
+        ):
+            issues.append("Install Crystal 1.19+ and Shards for tmux-fingers")
+        if profile == "wsl" and not shutil.which("powershell.exe"):
+            print("Windows clipboard unavailable. Check WSL interop and powershell.exe.")
+        if profile == "manjaro":
+            missing = [name for name in ("i3", "xclip", "xdg-open", "chafa") if not shutil.which(name)]
+            if missing:
+                print("Optional desktop commands missing  " + ", ".join(missing))
+    names = development.selected()
+    print("Development  " + (", ".join(names) or "none selected"))
+    if names:
+        problems = list(development.problems(development.CURRENT, names))
+        if problems:
+            issues.extend(problems)
+            print("Recheck selected profiles with ./dot install.")
+    try:
+        if links.install(Path.home().resolve(), profile, False, True, False):
+            issues.append("Run ./stow-dotfiles to reconcile the links and tool versions")
+    except ValueError as exc:
+        issues.append(str(exc))
+    for issue in issues:
+        print(issue, file=sys.stderr)
+    return int(bool(issues))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("doctor", help="check prerequisites, links, tools and plugins")
+    commands.add_parser("status", help="show this host, checkout, pinned versions and drift")
+    commands.add_parser("update", help="fast-forward from upstream, install and verify")
+    undo = commands.add_parser("rollback", help="return to the revision before the last update")
+    undo.add_argument("--runtime-only", action="store_true", help="switch only the managed tool release")
+    clean = commands.add_parser("clean", help="preview removal of inactive installations")
+    clean.add_argument("--apply", action="store_true", help="remove the listed inactive installations")
+    clean.add_argument("--cache", action="store_true", help="include obsolete download archives")
+    profiles = commands.add_parser("install", help="add or refresh optional development tools")
+    profiles.add_argument("profiles", nargs="*", metavar="PROFILE", help=", ".join(development.PROFILES))
+    profiles.add_argument("--dry-run", action="store_true", help="show the plan without downloading")
+    for command, help_text in (("keys", "find shortcuts and aliases"), ("edit", "find and edit a tracked file")):
+        sub = commands.add_parser(command, help=help_text)
+        sub.add_argument("query", nargs="*")
+        sub.add_argument("--list", action="store_true", help="print matches without launching a picker")
+    args = parser.parse_args()
+    if args.command in ("status", "doctor"):
+        return inspect(args.command == "doctor")
+    if args.command == "update":
+        maintenance.update()
+    elif args.command == "rollback":
+        maintenance.rollback(args.runtime_only)
+    elif args.command == "install":
+        unknown = set(args.profiles).difference(development.PROFILES)
+        if unknown:
+            parser.error("Unknown profile " + ", ".join(sorted(unknown)))
+        with nullcontext() if args.dry_run or not (args.profiles or development.CURRENT.is_symlink()) else runtime.exclusive():
+            development.install(args.profiles, args.dry_run)
+    elif args.command == "clean":
+        with runtime.exclusive() if args.apply else nullcontext():
+            maintenance.clean(args.apply, args.cache)
+    elif args.command == "keys":
+        discover.keys(" ".join(args.query), args.list)
+    elif args.command == "edit":
+        discover.edit(" ".join(args.query), args.list)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        sys.exit(0)
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+        sys.exit(f"dot  {exc}")
