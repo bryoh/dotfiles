@@ -45,7 +45,7 @@ set $launch_run exec --no-startup-id rofi -show run
 set $launch_apps exec --no-startup-id rofi -show drun
 set $launch_windows exec --no-startup-id rofi -show window
 set $launch_keys exec --no-startup-id xfce4-terminal --disable-server --title="i3 keys" --execute less -i ~/.config/i3/keys.txt
-set $launch_browser exec --no-startup-id firefox
+set $launch_browser exec --no-startup-id gtk-launch "$(xdg-settings get default-web-browser)"
 set $launch_ranger exec --no-startup-id xfce4-terminal --disable-server --execute ranger
 set $launch_lock exec --no-startup-id ~/.config/i3/lock
 set $snip exec --no-startup-id xfce4-screenshooter --region --clipboard

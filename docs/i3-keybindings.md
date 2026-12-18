@@ -33,7 +33,7 @@ Press **Alt+/** or **Super+/**, release both keys, then follow the hints in i3ba
 | — | `T → U` | Open URxvt with tmux |
 | `Alt+Shift+Enter`, `Super+Shift+Enter`, `Alt+F3` | `A → F` | Open Thunar |
 | `Alt+Shift+F3` | `A → R` | Open Ranger in XFCE Terminal |
-| `Alt+F2` | `A → B` | Open Firefox |
+| `Alt+F2` | `A → B` | Open the default web browser |
 | `Alt+D`, `Super+D` | `A → D` | Run a command with Rofi |
 | `Alt+Z` | `A → Z` | Search installed apps with Rofi |
 | `Alt+Shift+D` | `A → W` | Switch windows with Rofi |

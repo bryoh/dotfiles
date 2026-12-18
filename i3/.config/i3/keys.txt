@@ -4,7 +4,7 @@ Alt+/ or Super+/    Release the keys, then follow the hints in i3bar.
   A Apps     T Tmux       C Clip/Snip  W Window     L Layout
   R Resize   G Gaps       X Display    S Session    F1 This guide
   Backspace goes up one level. Esc closes the menu.
-  Try A then B for Firefox, or L then W for tabs.
+  Try A then B for your default browser, or L then W for tabs.
   Resize and gaps stay open until Enter or Esc.
 
 Terminals with tmux    Alt+/ then T
@@ -31,7 +31,7 @@ Direct shortcuts    Hold Alt for each shortcut below.
   Enter / Shift+Enter        Terminal / file manager
   G / Shift+U                tmux / URxvt
   D / Z / Shift+D            Run command / apps / windows
-  F1 / F2 / F3 / Shift+F3    Shortcuts / Firefox / Thunar / Ranger
+  F1 / F2 / F3 / Shift+F3    Shortcuts / Browser / Thunar / Ranger
 
 Windows and workspaces
   H J K L or arrows          Move focus. Add Shift to move a window
