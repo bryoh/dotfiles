@@ -50,7 +50,7 @@ def restore(state):
         runtime.point_to(development.CURRENT, Path(state["development"]))
     for name, source in state["added"].items():
         link = Path(name)
-        if (link.is_symlink() and link.parent.resolve() == link.parent
+        if (Path.home().resolve() in link.parents and link.is_symlink() and link.parent.resolve() == link.parent
                 and link.resolve() == Path(source) and REPO in Path(source).parents):
             link.unlink()
     subprocess.run([REPO / "stow-dotfiles", "--links-only"], cwd=REPO, check=True)

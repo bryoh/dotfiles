@@ -240,7 +240,8 @@ def link_tool(name, prefix, temp, cache):
     key = package_key(name)
     pattern = f"{name}-{key[:12]}-"
     package = next((p for p in PACKAGES.glob(pattern + "*")
-                    if not p.is_symlink() and intact(p, key)), None)
+                    if not p.is_symlink() and os.access(p / "bin" / name, os.X_OK)
+                    and intact(p, key)), None)
     if package is None:
         # Compiled modules embed their absolute path. Keep this prefix stable.
         package = Path(tempfile.mkdtemp(prefix=pattern, dir=PACKAGES))

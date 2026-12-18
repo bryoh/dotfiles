@@ -56,8 +56,10 @@ def launcher(env, binary):
 
 
 def problems(prefix, names):
-    if (prefix / ".lock").read_text().strip() != LOCK or any(
-        runtime.checksum(prefix / f) != runtime.checksum(SOURCE / f) for f in MANIFEST
+    stamp = prefix / ".lock"
+    if not stamp.is_file() or stamp.read_text().strip() != LOCK or any(
+        not (prefix / f).is_file() or runtime.checksum(prefix / f) != runtime.checksum(SOURCE / f)
+        for f in MANIFEST
     ):
         yield "Development lock changed"
     for profile, command, binary in entries(names):
@@ -65,7 +67,8 @@ def problems(prefix, names):
         entry = prefix / "bin" / command
         if not os.access(env / "bin" / binary, os.X_OK):
             yield f"{profile} is missing {binary}"
-        elif not os.access(entry, os.X_OK) or entry.read_text() != launcher(env, binary):
+        elif (not entry.is_file() or not os.access(entry, os.X_OK)
+              or entry.read_bytes() != launcher(env, binary).encode()):
             yield f"Broken {profile} launcher for {command}"
 
 

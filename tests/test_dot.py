@@ -59,6 +59,18 @@ class CommandTests(unittest.TestCase):
         self.assertIn("locked runtime", self.dot("doctor", success=False))
         self.assertFalse(self.root.exists())
 
+    def test_profile_selection_is_additive_and_missing_commands_are_reported(self):
+        prefix = self.root / "development/first"
+        prefix.mkdir(parents=True)
+        (prefix / "profiles.json").write_text('["lua"]')
+        (prefix.parent / "current").symlink_to(prefix)
+        preview = self.dot("install", "go", "--dry-run")
+        self.assertIn("stylua", preview)
+        self.assertIn("gopls", preview)
+        self.assertNotIn("pyright", preview)
+        self.assertIn("lua is missing stylua", self.dot("doctor", success=False))
+        self.assertEqual((prefix / "profiles.json").read_text(), '["lua"]')
+
     def test_clean_keeps_current_previous_checkpoint_and_shared_packages(self):
         old, current, prev, saved = [self.release(c) for c in "abcd"]
         (self.root / "current").symlink_to(current)

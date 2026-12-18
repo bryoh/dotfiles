@@ -130,9 +130,19 @@ def install(home, profile, preview, check, links_only):
 
     if missing and not shutil.which("stow"):
         raise ValueError("Install GNU Stow before linking files.")
-    if not links_only:
+    if links_only:
+        apply_links(expected, missing, migrations, obsolete)
+    else:
         from tools import runtime
-        prefix = runtime.prepare()
+        with runtime.exclusive():
+            prefix = runtime.prepare()
+            apply_links(expected, missing, migrations, obsolete)
+            runtime.activate(prefix)
+    print(f"{profile}: verified {len(expected)} links in {home}")
+    return 0
+
+
+def apply_links(expected, missing, migrations, obsolete):
     for (package, target), names in missing.items():
         stow(package, target, names)
     for link, source in migrations.items():
@@ -149,10 +159,6 @@ def install(home, profile, preview, check, links_only):
     for link in obsolete:
         if link.is_symlink() and not link.exists() and REPO in link.resolve().parents:
             link.unlink()
-    if not links_only:
-        runtime.activate(prefix)
-    print(f"{profile}: verified {len(expected)} links in {home}")
-    return 0
 
 
 def main():
@@ -165,10 +171,6 @@ def main():
     args = parser.parse_args()
     try:
         profile = detect_profile() if args.profile == "auto" else args.profile
-        if not (args.dry_run or args.check or args.links_only):
-            from tools import runtime
-            with runtime.exclusive():
-                return install(Path.home().resolve(), profile, False, False, False)
         return install(Path.home().resolve(), profile, args.dry_run, args.check, args.links_only)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")

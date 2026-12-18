@@ -130,7 +130,7 @@ return {
     setup_lsp("dockerls")
     setup_lsp("yamlls")
     setup_lsp("jsonls")
-    setup_lsp("vuels")
+    setup_lsp("vue_ls")
     setup_lsp("dartls")
 
     -- Diagnostic configurations
