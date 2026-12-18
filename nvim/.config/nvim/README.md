@@ -86,7 +86,8 @@ supports eight capture groups. Search and replacement fields are single-line.
 The sidebar supports UTF-8 text, shows at most 1,000 matching lines, and limits
 individual preview files to 8 MiB. Narrow the filters for larger searches. The
 original panel remains available with `:Spectre`.
-Preserve-case mode uses GNU sed's case conversions (the normal Linux/WSL sed).
+Word matching and case conversion use GNU sed. On macOS, install it with
+`brew install gnu-sed`. The sidebar detects `gsed` automatically.
 
 Tests run against temporary files and the installed Neovim dependencies:
 

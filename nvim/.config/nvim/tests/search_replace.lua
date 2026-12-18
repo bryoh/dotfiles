@@ -54,6 +54,8 @@ end
 local function fixture(files)
   local dir = vim.fn.tempname()
   vim.fn.mkdir(dir, "p")
+  -- Neovim stores resolved buffer paths. On macOS /var links to /private/var.
+  dir = assert(vim.uv.fs_realpath(dir))
   for path, contents in pairs(files) do
     write(dir .. "/" .. path, contents)
   end

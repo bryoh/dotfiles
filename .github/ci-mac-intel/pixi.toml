@@ -1,0 +1,12 @@
+[workspace]
+name = "ci-mac-intel"
+channels = ["conda-forge"]
+platforms = ["osx-64"]
+
+[dependencies]
+stow = "==2.3.1"
+bash = "==5.3"
+libevent = "==2.1.13"
+libutf8proc = "==2.12.0"
+pkg-config = "==0.29.2"
+sed = "==4.10"

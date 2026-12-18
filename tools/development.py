@@ -72,6 +72,20 @@ def problems(prefix, names):
             yield f"Broken {profile} launcher for {command}"
 
 
+def install_locked(prefix, names=()):
+    """Install an existing Pixi lock without depending on a system Pixi."""
+    assets = json.loads((SOURCE / "pixi.json").read_text())
+    if runtime.TARGET not in assets:
+        raise ValueError(f"Unsupported development target {runtime.TARGET}")
+    runtime.CACHE.mkdir(parents=True, exist_ok=True)
+    archive = runtime.download(**assets[runtime.TARGET], cache=runtime.CACHE)
+    with tempfile.TemporaryDirectory() as directory:
+        runtime.extract(archive, Path(directory), strip=False)
+        args = [arg for name in names for arg in ("--environment", name)]
+        subprocess.run([Path(directory) / "pixi", "install", "--locked", *args],
+                       cwd=prefix, check=True)
+
+
 def install(requested, preview=False):
     names = sorted(set(selected()).union(requested))
     for name in names or PROFILES:
@@ -81,21 +95,12 @@ def install(requested, preview=False):
     if names == selected() and not list(problems(CURRENT, names)):
         print("Selected profiles already match the lock.")
         return
-    assets = json.loads((SOURCE / "pixi.json").read_text())
-    if runtime.TARGET not in assets:
-        raise ValueError(f"Unsupported development target {runtime.TARGET}")
-    runtime.CACHE.mkdir(parents=True, exist_ok=True)
-    archive = runtime.download(**assets[runtime.TARGET], cache=runtime.CACHE)
     ROOT.mkdir(parents=True, exist_ok=True)
     prefix = Path(tempfile.mkdtemp(prefix=LOCK[:12] + "-", dir=ROOT))
     try:
         for file in MANIFEST:
             shutil.copyfile(SOURCE / file, prefix / file)
-        with tempfile.TemporaryDirectory() as directory:
-            runtime.extract(archive, Path(directory), strip=False)
-            args = [arg for name in names for arg in ("--environment", name)]
-            subprocess.run([Path(directory) / "pixi", "install", "--locked", *args],
-                           cwd=prefix, check=True)
+        install_locked(prefix, names)
         (prefix / "bin").mkdir()
         for profile, command, binary in entries(names):
             entry = prefix / "bin" / command

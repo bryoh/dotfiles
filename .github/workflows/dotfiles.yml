@@ -27,11 +27,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bison build-essential libevent-dev libncurses-dev \
             pkg-config python3-venv stow xz-utils zsh
-      - name: Install macOS prerequisites
-        if: runner.os == 'macOS'
+      - name: Install Apple Silicon prerequisites
+        if: matrix.os == 'macos-15'
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
-        run: brew install stow libevent utf8proc pkg-config bash
+        run: brew install stow libevent utf8proc pkg-config bash gnu-sed
+      # Homebrew builds several Intel dependencies from source. Use prebuilt
+      # packages for this runner, independent of the optional editor profiles.
+      - name: Install Intel Mac prerequisites
+        if: matrix.os == 'macos-15-intel'
+        run: |
+          cp -R .github/ci-mac-intel "$RUNNER_TEMP/prerequisites"
+          python3 -B -c 'from tools.development import install_locked; import sys; install_locked(sys.argv[1])' "$RUNNER_TEMP/prerequisites"
+          prefix="$RUNNER_TEMP/prerequisites/.pixi/envs/default"
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+          echo "PKG_CONFIG_PATH=$prefix/lib/pkgconfig" >> "$GITHUB_ENV"
       - name: Install Crystal for tmux-fingers
         if: matrix.os == 'ubuntu-24.04-arm' || matrix.os == 'macos-15-intel'
         uses: crystal-lang/install-crystal@47f17b5ecff0cc09e96fa95f5220311329bf4bc8 # v1.10.0

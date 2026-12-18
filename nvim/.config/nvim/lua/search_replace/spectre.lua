@@ -214,7 +214,10 @@ function M.new()
       callback(nil, search_pattern)
       return
     end
-    local config = require("spectre.replace.sed"):init({})
+    -- Homebrew provides GNU sed as gsed. BSD sed treats word boundaries
+    -- and the case-conversion escapes in the preview differently.
+    local cmd = vim.fn.executable("gsed") == 1 and "gsed" or "sed"
+    local config = require("spectre.replace.sed"):init({ cmd = cmd })
     if query.preserve then
       if self.gnu_sed == nil then
         local available, version = pcall(function()

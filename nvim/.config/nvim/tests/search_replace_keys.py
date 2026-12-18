@@ -101,7 +101,7 @@ def main():
     config = Path(__file__).resolve().parents[1]
     root = config.parents[2]
     with tempfile.TemporaryDirectory(prefix="search-replace-keys-") as directory:
-        fixture = Path(directory)
+        fixture = Path(directory).resolve()
         (fixture / "a.txt").write_text("needle one\nneedle two\n")
         (fixture / "b.txt").write_text("needle three\n")
         (fixture / "original.txt").write_text("first\noriginal cursor\nlast\n")
@@ -126,7 +126,7 @@ def main():
               vim.api.nvim_win_set_cursor(0, {2, 1})
               _G.original_win = vim.api.nvim_get_current_win()
               require("search_replace").open({cwd=root, search="not-present"})
-            """, str(config), directory)
+            """, str(config), str(fixture))
             nvim.wait('visible("results")', "initial results")
             nvim.wait('vim.fn.mode() == "i" and vim.api.nvim_get_current_buf() == buf("search")', "search starts in insert mode")
 
