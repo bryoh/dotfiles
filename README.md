@@ -1,6 +1,6 @@
 # One dotfiles branch for macOS, WSL and Linux
 
-Use the shared `main` branch on all machines. [The common profile](profiles/common.json) links the same shell, terminal multiplexer, editors, file manager and Git browser everywhere. [The Manjaro profile](profiles/manjaro.json) adds i3, the status bar, wallpaper and X11 settings. The installer detects the host each time.
+Use the shared `master` branch on all machines. [The common profile](profiles/common.json) links the same shell, terminal multiplexer, editors, file manager and Git browser everywhere. [The Manjaro profile](profiles/manjaro.json) adds i3, the status bar, wallpaper and X11 settings. The installer detects the host each time.
 
 ## Install
 
@@ -26,19 +26,19 @@ Use a home directory on the host filesystem. The first install needs network acc
 
 For **Intel macOS and ARM Linux**, install Crystal 1.19+ and Shards to build tmux-fingers unless the pinned version already exists on PATH or under `~/.tmux/plugins/tmux-fingers/bin`. Apple Silicon and x86 Linux use release binaries. Install a Nerd Font in the terminal emulator for the prompt icons.
 
-### Move a Mac from `install_lazy_vim` or upgrade an older WSL checkout
+### Move an existing checkout to `master`
 
-Save any uncommitted work first. Run this once the shared installer has been pushed to the remote. The file check stops the switch until the remote has the new command.
+Save any uncommitted work first. If the checkout still uses `perf/zsh-optimization`, `install_lazy_vim` or another branch, switch it once. Subsequent updates use `dot update` on `master`.
 
 ```sh
 cd ~/dotfiles &&
   git fetch origin &&
-  git cat-file -e origin/main:dot &&
-  git switch main &&
-  git pull --ff-only &&
+  git switch master &&
+  git merge --ff-only origin/master &&
+  git branch --set-upstream-to=origin/master master &&
   ./stow-dotfiles --dry-run &&
   ./stow-dotfiles &&
-  ./stow-dotfiles --check
+  ./dot doctor
 ```
 
 Old Stow links can point to individual files or entire directories. A branch switch changes the files behind those links immediately. Run the installer before opening a new terminal or editor. The shared editor uses Blink, Snacks and Copilot with a dedicated Node.js binary. Run `:Copilot auth` in Neovim if that machine needs authentication. It leaves existing LazyVim plugin directories, `lazy-lock.json` and `lazyvim.json` in place and uses separate state for the shared setup.
@@ -72,7 +72,7 @@ Start with a clean checkout on a branch with an upstream. `dot update` verifies 
 A failed install after a fast-forward attempts to restore the old revision. Both that recovery and `dot rollback` leave Git in detached HEAD so the new branch tip stays available. To return to the new version, run the following from the checkout.
 
 ```sh
-git switch main && ./stow-dotfiles && ./dot install && ./dot doctor
+git switch master && ./stow-dotfiles && ./dot install && ./dot doctor
 ```
 
 A tools-only rollback can leave the installed tools out of sync with the checkout. Run `./stow-dotfiles` to restore the pinned versions. Close sessions that may still use older releases before running `dot clean --apply`. Cleanup preserves current and previous installations, the saved update and tool packages they use. It leaves the Pixi package cache alone.
