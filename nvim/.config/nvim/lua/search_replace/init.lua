@@ -992,10 +992,13 @@ function M.open(opts)
     end
   end
   guard(state.renderer:get_component_tree())
-  local mount = state.renderer.layout.mount
-  state.renderer.layout.mount = function(layout, ...)
-    if session == state and api.nvim_win_is_valid(state.host.winid) then
-      return mount(layout, ...)
+  -- The initial mount and debounced redraws can outlive the split they use.
+  for _, method in ipairs({ "mount", "update" }) do
+    local original = state.renderer.layout[method]
+    state.renderer.layout[method] = function(layout, ...)
+      if session == state and state.host.winid and api.nvim_win_is_valid(state.host.winid) then
+        return original(layout, ...)
+      end
     end
   end
   api.nvim_create_autocmd({ "CursorMoved", "BufEnter" }, {

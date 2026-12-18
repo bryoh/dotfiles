@@ -569,6 +569,26 @@ test("closing before the initial render leaves no orphan windows", function()
   eq(buffers, #vim.api.nvim_list_bufs())
 end)
 
+test("a queued layout update is harmless after the sidebar closes", function()
+  local dir = fixture({ ["sample.txt"] = "needle\n" })
+  local ui, n = require("search_replace"), require("nui-components")
+  local create, renderer = n.create_renderer, nil
+  resources[#resources + 1] = function() n.create_renderer = create end
+  n.create_renderer = function(opts)
+    renderer = create(opts)
+    return renderer
+  end
+  ui.open({ cwd = dir, search = "needle" })
+  n.create_renderer = create
+  assert(vim.wait(5000, function() return displayed("sample.txt") end, 10))
+  -- Deliver the pending redraw deterministically, after its host window is gone.
+  local layout, options = renderer.layout, renderer:get_layout_options()
+  ui.close()
+  local before = vim.api.nvim_list_wins()
+  layout:update(options)
+  eq(before, vim.api.nvim_list_wins())
+end)
+
 test("Tab navigation reaches fields and file scope uses the editor buffer", function()
   local dir = fixture({ ["one.txt"] = "needle\n", ["two.txt"] = "needle\n" })
   vim.cmd("edit " .. vim.fn.fnameescape(dir .. "/one.txt"))
