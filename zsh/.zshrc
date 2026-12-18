@@ -1,11 +1,22 @@
-# Manjaro ARM64 adaptation of bryoh/dotfiles, perf/zsh-optimization.
-# Plugins live locally. No plugin manager fetches or key prompts at login.
+# All supported hosts use the same shell, plugins and shortcuts.
 [[ -o interactive ]] || return
+typeset -g _dot_runtime="$HOME/.local/share/dotfiles/current"
+typeset -g _dot_repo="${${(%):-%x}:A:h:h}"
+# A login shell may be supplied by the OS. Switch once, preserving login mode.
+if [[ -x $_dot_runtime/bin/zsh && -t 0 && -z $ZSH_EXECUTION_STRING &&
+      -r $_dot_runtime/.zsh-version && $ZSH_NAME == zsh &&
+      $ZSH_VERSION != "$(<"$_dot_runtime/.zsh-version")" ]]; then
+  if [[ -o login ]]; then exec "$_dot_runtime/bin/zsh" -l
+  else exec "$_dot_runtime/bin/zsh"; fi
+fi
 typeset -U path PATH fpath FPATH
-path=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.yarn/bin"
+if [[ $OSTYPE == darwin* ]]; then
+  source "$_dot_repo/profiles/macos.zsh"
+fi
+path=("$_dot_runtime/bin" "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.yarn/bin"
       "$HOME/.config/yarn/global/node_modules/.bin" /usr/local/go/bin /usr/local/bin $path)
 [[ -n $TERM && $TERM != dumb ]] || return
-if (( $+commands[java] )); then
+if [[ -z $JAVA_HOME ]] && (( $+commands[java] )); then
   export JAVA_HOME="${commands[java]:A:h:h}"
   path=("$JAVA_HOME/bin" $path)
 fi
@@ -15,11 +26,12 @@ fi
 [[ ! -r $HOME/.cache/wal/colors.sh ]] || source "$HOME/.cache/wal/colors.sh"
 
 typeset -g ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
-typeset -g _local_plugins="$HOME/.local/share/zsh/plugins"
+typeset -g _local_plugins="$_dot_runtime/zsh"
+[[ -d $_local_plugins ]] || _local_plugins="$HOME/.local/share/zsh/plugins"
 [[ -d $ZSH_CACHE_DIR ]] || mkdir -p -m 700 -- "$ZSH_CACHE_DIR"
 typeset -g GITSTATUS_AUTO_INSTALL=0 POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
-source "$_local_plugins/powerlevel10k/powerlevel10k.zsh-theme"
-source "$HOME/.p10k.zsh"
+[[ ! -r "$_local_plugins/powerlevel10k/powerlevel10k.zsh-theme" ]] || source "$_local_plugins/powerlevel10k/powerlevel10k.zsh-theme"
+source "$_dot_repo/zsh/.p10k.zsh"
 
 # Include extra completion definitions before building the daily cache.
 fpath=("$_local_plugins/zsh-completions/src" "$_local_plugins/forgit/completions" $fpath)
@@ -36,30 +48,30 @@ zstyle ':completion:*:*:docker-*:*' option-stacking yes
 zstyle ':omz:alpha:lib:git' async-prompt no
 HIST_STAMPS='%d%m%Y'
 HISTFILE="$HOME/.histfile"
-source "$_local_plugins/ohmyzsh/lib/completion.zsh"
-source "$_local_plugins/ohmyzsh/lib/history.zsh"
-source "$_local_plugins/ohmyzsh/lib/clipboard.zsh"
+[[ ! -r "$_local_plugins/ohmyzsh/lib/completion.zsh" ]] || source "$_local_plugins/ohmyzsh/lib/completion.zsh"
+[[ ! -r "$_local_plugins/ohmyzsh/lib/history.zsh" ]] || source "$_local_plugins/ohmyzsh/lib/history.zsh"
+[[ ! -r "$_local_plugins/ohmyzsh/lib/clipboard.zsh" ]] || source "$_local_plugins/ohmyzsh/lib/clipboard.zsh"
 HISTSIZE=1000
 SAVEHIST=1000
 setopt hist_ignore_dups share_history extended_history
 unsetopt beep
 export FZF_DEFAULT_OPTS='--extended --cycle --bind=alt-j:preview-down --bind=alt-k:preview-up'
 if (( $+commands[fzf] )); then
-  if [[ -r /usr/share/fzf/key-bindings.zsh ]]; then
+  if [[ ! -x $_dot_runtime/bin/fzf && -r /usr/share/fzf/key-bindings.zsh ]]; then
     [[ ! -r /usr/share/fzf/completion.zsh ]] || source /usr/share/fzf/completion.zsh
     source /usr/share/fzf/key-bindings.zsh
-  else
+  elif [[ -t 0 && -o zle ]]; then
     source <(fzf --zsh)
   fi
-  source "$_local_plugins/forgit/forgit.plugin.zsh"
+  [[ ! -r "$_local_plugins/forgit/forgit.plugin.zsh" ]] || source "$_local_plugins/forgit/forgit.plugin.zsh"
   path+=("$_local_plugins/forgit/bin")
 fi
-source "$_local_plugins/ohmyzsh/lib/git.zsh"
-source "$_local_plugins/ohmyzsh/plugins/git/git.plugin.zsh"
-(( ! $+commands[pip] )) || source "$_local_plugins/ohmyzsh/plugins/pip/pip.plugin.zsh"
-(( ! $+commands[heroku] )) || source "$_local_plugins/ohmyzsh/plugins/heroku/heroku.plugin.zsh"
+[[ ! -r "$_local_plugins/ohmyzsh/lib/git.zsh" ]] || source "$_local_plugins/ohmyzsh/lib/git.zsh"
+[[ ! -r "$_local_plugins/ohmyzsh/plugins/git/git.plugin.zsh" ]] || source "$_local_plugins/ohmyzsh/plugins/git/git.plugin.zsh"
+(( ! $+commands[pip] )) || [[ ! -r "$_local_plugins/ohmyzsh/plugins/pip/pip.plugin.zsh" ]] || source "$_local_plugins/ohmyzsh/plugins/pip/pip.plugin.zsh"
+(( ! $+commands[heroku] )) || [[ ! -r "$_local_plugins/ohmyzsh/plugins/heroku/heroku.plugin.zsh" ]] || source "$_local_plugins/ohmyzsh/plugins/heroku/heroku.plugin.zsh"
 if (( $+commands[docker] || $+commands[docker-compose] )); then
-  source "$_local_plugins/ohmyzsh/plugins/docker-compose/docker-compose.plugin.zsh"
+  [[ ! -r "$_local_plugins/ohmyzsh/plugins/docker-compose/docker-compose.plugin.zsh" ]] || source "$_local_plugins/ohmyzsh/plugins/docker-compose/docker-compose.plugin.zsh"
   alias dps='docker ps' dstart='docker start' dstop='docker stop' drm='docker rm'
   alias dexit='docker exec -it' dlogs='docker logs -f'
 fi
@@ -86,16 +98,20 @@ if [[ -s "$NVM_DIR/nvm.sh" ]]; then
   }
 fi
 
-# Shell navigation, editors, and the guest X11 clipboard.
+# Shell navigation, editors, and the host clipboard.
 if (( $+commands[nvim] )); then export EDITOR=nvim
 elif (( $+commands[vim] )); then export EDITOR=vim
 else export EDITOR=vi; fi
 alias zshconfig='$EDITOR ~/.zshrc'
 alias nw='tmux new-window' bb='alias | fzf'
-alias copy='command xclip -selection clipboard -in' paste='command xclip -selection clipboard -out'
-alias xclip='xclip -selection clipboard'
+copy() { dot-clipboard copy }
+paste() { dot-clipboard paste }
+[[ $OSTYPE != linux* ]] || alias xclip='xclip -selection clipboard'
 alias downloads='cd "$HOME/Downloads"' documents='cd "$HOME/Documents"' nyamu='cd "$HOME"'
-dotfiles() { if [[ -d $HOME/dotfiles ]]; then cd "$HOME/dotfiles"; else cd "$HOME/.config/zsh"; fi }
+dotfiles() { cd "$_dot_repo" }
+if [[ -n $WSL_DISTRO_NAME || -n $WSL_INTEROP ]] || grep -qi microsoft /proc/version 2>/dev/null; then
+  source "$_dot_repo/profiles/wsl.zsh"
+fi
 walset() { "$HOME/.local/bin/wal-set" "$@" }
 alias grep='grep --color=auto' egrep='grep -E --color=auto' fgrep='grep -F --color=auto'
 if (( $+commands[eza] )); then
@@ -105,7 +121,9 @@ elif (( $+commands[exa] )); then
   alias ls='exa --icons' ll='exa -lh --icons --git' la='exa -a --icons'
   alias lsd='exa -lhD --icons' l='exa -l --icons'
 else
-  alias ls='ls --color=auto' ll='ls -lh' la='ls -A' lsd='ls -d */' l='ls -CF'
+  if [[ $OSTYPE == darwin* ]]; then alias ls='ls -G'
+  else alias ls='ls --color=auto'; fi
+  alias ll='ls -lh' la='ls -A' lsd='ls -d */' l='ls -CF'
 fi
 alias treee='tree -L' treel='tree | less'
 alias sgl='git log --oneline --pretty=format:"%an %s"'
@@ -143,7 +161,7 @@ fcoc_preview() {
 fshow_preview() {
   glNoGraph | fzf --no-sort --reverse --tiebreak=index --no-multi --ansi \
     --preview 'git show --color=always {1}' --header 'Enter to view, Alt+Y to copy hash' \
-    --bind 'enter:execute(git show {1}),alt-y:execute-silent(printf %s {1} | xclip -selection clipboard)'
+    --bind 'enter:execute(git show {1}),alt-y:execute-silent(printf %s {1} | dot-clipboard copy)'
 }
 fshow_commits() {
   glNoGraph | fzf --no-sort --reverse --tiebreak=index --no-multi --ansi \
@@ -182,14 +200,16 @@ cycle-p10k() {
   esac
   [[ -r "$HOME/.config/zsh/p10k_profiles/$next.p10k.zsh" ]] || return 1
   print -r -- "$next" >| "$HOME/.config/zsh/p10k-style" || return
-  source "$HOME/.p10k.zsh"
-  p10k reload
+  source "$_dot_repo/zsh/.p10k.zsh"
+  (( ! $+functions[p10k] )) || p10k reload
   if zle; then zle -M "Prompt style $next"; zle reset-prompt
   else print -r -- "Prompt style $next"; fi
 }
 zle -N cycle-p10k
 bindkey '^[s' cycle-p10k
 bindkey '^Xs' cycle-p10k
-source "$_local_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
-source "$_local_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+[[ ! -r "$_local_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] || source "$_local_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
+[[ ! -r "$_local_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] || source "$_local_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 (( ! $+functions[p10k] )) || p10k finalize
+
+[[ ! -r ~/.config/dotfiles/local.zsh ]] || source ~/.config/dotfiles/local.zsh

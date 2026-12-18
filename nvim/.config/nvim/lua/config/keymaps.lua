@@ -12,7 +12,7 @@ map("n", "<localleader>z", function() Snacks.toggle.zoom():toggle() end, { desc 
 map("n", "<localleader>,", function() Snacks.picker.buffers() end, { desc = "Buffers" })
 map("n", "<localleader>ft", function() Snacks.terminal() end, { desc = "Terminal (cwd)" })
 
--- The Manjaro Snacks snapshot predates the terminal.focus API used by LazyVim.
+-- The pinned Snacks snapshot predates the terminal.focus API used by LazyVim.
 if not Snacks.terminal.focus then
   local function focus_terminal()
     local current = vim.b.snacks_terminal
@@ -92,7 +92,7 @@ map("n", "<localleader>sf", function() require("spectre").open_file_search({ sel
 map("v", "<localleader>r", function() vim.cmd("'<,'>s/^\\s*$\\n//gc") end, { desc = "Remove empty lines (selection)" })
 
 --==============================================================================
-if vim.fn.isdirectory(vim.g.manjaro_vault) == 1 then
+if vim.fn.isdirectory(vim.g.obsidian_vault) == 1 then
 -- Obsidian
 --==============================================================================
 
@@ -109,7 +109,7 @@ map("n", "<localleader>mf", "<cmd>ObsidianFollow<cr>", { desc = "Follow link und
 map("n", "<localleader>mi", "<cmd>e 00\\ Inbox/<cr>", { desc = "Open Obsidian Inbox" })
 
 -- PARA Project Searchers (using Snacks.picker for stability on NVIM dev)
-local vault_path = vim.g.manjaro_vault
+local vault_path = vim.g.obsidian_vault
 map("n", "<localleader>mjc", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/CRA" }) end, { desc = "Search CRA Notes" })
 map("n", "<localleader>mjg", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Galileo" }) end, { desc = "Search Galileo Notes" })
 map("n", "<localleader>mjm", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Metrics" }) end, { desc = "Search Metrics Notes" })

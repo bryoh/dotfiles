@@ -115,7 +115,10 @@ if ! shopt -oq posix; then
 fi
 
 
-if [[ -r /usr/share/fzf/key-bindings.bash ]]; then
+if [[ -x "$HOME/.local/share/dotfiles/current/bin/fzf" ]]; then
+  export PATH="$HOME/.local/share/dotfiles/current/bin:$HOME/.local/bin:$PATH"
+  source <(fzf --bash)
+elif [[ -r /usr/share/fzf/key-bindings.bash ]]; then
   [[ ! -r /usr/share/fzf/completion.bash ]] || source /usr/share/fzf/completion.bash
   source /usr/share/fzf/key-bindings.bash
 elif command -v fzf >/dev/null; then

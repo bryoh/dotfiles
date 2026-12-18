@@ -1,0 +1,402 @@
+{
+  "nvim": {
+    "JoosepAlviste/nvim-ts-context-commentstring": {
+      "commit": "6141a40173c6efa98242dc951ed4b6f892c97027",
+      "sha256": "abe06bc704f1ffefc49f58a5a2a56a21c96b679dfd0b5d3fd707866a2831952f"
+    },
+    "LazyVim/LazyVim": {
+      "commit": "83d90f339defdb109a6ede333865a66ffc7ef6aa",
+      "sha256": "a5f9df463ba992eae9d60c1f2512c326ad5e908cd9a8611cd8e5f189a964b4fc"
+    },
+    "MagicDuck/grug-far.nvim": {
+      "commit": "91b7e58b6ffc6ddad5acb7a7c1df21257724449e",
+      "sha256": "95771a1bb5d903aad4ce8880d801adfd6d68c12bc6005000ebeae5c6b4b3f565"
+    },
+    "Mofiqul/vscode.nvim": {
+      "commit": "a2aee499c7276228956eee6313b60639ea37a741",
+      "sha256": "b2423ea44c20b1de8c6dbe452da93576b5b45106b5b58005a6b8e92dc2cbebb2"
+    },
+    "MunifTanjim/nui.nvim": {
+      "commit": "10fc361835c856ba4233ef5ea135b919bf3dce97",
+      "sha256": "06c5fef8af450928e62f93f8fecb015b14084e0c6d9b83b52352b09a9611f018"
+    },
+    "akinsho/bufferline.nvim": {
+      "commit": "655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3",
+      "sha256": "54cbd0337c20c736e6b88c3fd5d288257f93304180e668f1b40016bbea9d23c4"
+    },
+    "chrisbra/csv.vim": {
+      "commit": "2c5e9352f1130b28309800dc3bcf3cbd55c22d54",
+      "sha256": "0eba8a7c6571949629c8af56965e6125597b884f180b84d0e6b23bf5165729b4"
+    },
+    "christoomey/vim-tmux-navigator": {
+      "commit": "fb217852efb294a50a10507fc8d53709696b6e23",
+      "sha256": "425407b8223946edee90ecd24e99d05fbcf6a526e4c0297d5fd1efbda54ccdf2"
+    },
+    "epwalsh/obsidian.nvim": {
+      "commit": "726b60c89f4bafef267a714ea1faa1335bdd414a",
+      "sha256": "ef42d9690de3fb57409c4215a8f2a46f107aaab55a0c68a6d8c18d526dbce98b"
+    },
+    "folke/flash.nvim": {
+      "commit": "5f0f270fdc7c5b0c21d903ee85b9cb06f2ac636a",
+      "sha256": "b381e7b48fb2e1ce89b64d8a8678a1bb52ee56f23400cb338969a57dfe28cc6e"
+    },
+    "folke/lazy.nvim": {
+      "commit": "85c7ff3711b730b4030d03144f6db6375044ae82",
+      "sha256": "aa21e5d973015a8fdf5000dd3becbdcc12086751be5ffda7bfd54e2e20d02068"
+    },
+    "folke/lazydev.nvim": {
+      "commit": "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d",
+      "sha256": "4985ace2e10d3558f4e7644bfbe433b5ac95fade1115c0f0846ff72d053d7149"
+    },
+    "folke/persistence.nvim": {
+      "commit": "b20b2a7887bd39c1a356980b45e03250f3dce49c",
+      "sha256": "82ff2cfcda8001099372bbbb1d32f66cc3ed538d84f9a8278d305e0e1a6b5538"
+    },
+    "folke/snacks.nvim": {
+      "commit": "a4e46becca45eb65c73a388634b1ce8aad629ae0",
+      "sha256": "515c5c38074115a17d38f119fea757f37692396b1489ead6146cafe6472d20ea"
+    },
+    "folke/todo-comments.nvim": {
+      "commit": "31e3c38ce9b29781e4422fc0322eb0a21f4e8668",
+      "sha256": "d5697e33f4b2e4971300a7556ab0364055f34ca39c95eba3009bae063bee5766"
+    },
+    "folke/trouble.nvim": {
+      "commit": "2013559c707ee997a205b29fb21cdde058bb9ad7",
+      "sha256": "ec24b607f8d7b0c2eb5cc32ddf6326be5461216266859aa1edc35ab7d1347959"
+    },
+    "folke/ts-comments.nvim": {
+      "commit": "a59d6092213447450191122c9346f309161504cb",
+      "sha256": "241631498bb9b5dd4b54b5f85d42ebd0b1cf58ae2946432d94992df644df9bba"
+    },
+    "folke/which-key.nvim": {
+      "commit": "fcbf4eea17cb299c02557d576f0d568878e354a4",
+      "sha256": "6059cef541dd8d13abb19d6465a76bf447ca23b9b5f17dbbf5a4c251852b9941"
+    },
+    "jecaro/fugitive-difftool.nvim": {
+      "commit": "4d32b396ecf9e16a8b79e2b6c538958579d4a52b",
+      "sha256": "17555fe276758dba195c03f5f08b74db28fba58b8e8abb40d3519ee0d28cd5f4"
+    },
+    "karb94/neoscroll.nvim": {
+      "commit": "c8d29979cb0cb3a2437a8e0ae683fd82f340d3b8",
+      "sha256": "bfdbfd3dc01c7643126d34bd551e293b72361df747e2dd366a49cbe5a77fa9a1"
+    },
+    "leoluz/nvim-dap-go": {
+      "commit": "b4421153ead5d726603b02743ea40cf26a51ed5f",
+      "sha256": "c43970e81180ac1cc74640a6767f1ac04f7983b08db717a6e63b5e48ad1b0db6"
+    },
+    "lewis6991/gitsigns.nvim": {
+      "commit": "7010000889bfb6c26065e0b0f7f1e6aa9163edd9",
+      "sha256": "f189e1b7a80f0677ada02abe45169ac1009a48f558fe83c6a1bd6bacbfc58a5f"
+    },
+    "linux-cultist/venv-selector.nvim": {
+      "commit": "cc4bb3975de8835291f9bb45889e96c6b2795fc4",
+      "sha256": "fdf7a31455fe315f66979ed58f8eaac81e583bfdda552d99d7e12a8f68d23da4"
+    },
+    "mfussenegger/nvim-dap": {
+      "commit": "844fb68fb8716fb85e68e133668f4f195ac7aa5f",
+      "sha256": "251dfe981f921b4a29cdb5fe27e897d3e6529d228a99fecd148c3d6ecfedd745"
+    },
+    "mfussenegger/nvim-dap-python": {
+      "commit": "1808458eba2b18f178f990e01376941a42c7f93b",
+      "sha256": "69ada6ea3b193296615ea2bf542cd7c2ac32516802bbcd9df59f848c162f53d8"
+    },
+    "mfussenegger/nvim-lint": {
+      "commit": "232133d6aac0863e839abd81260c37da4c03f051",
+      "sha256": "c08c5019a0bc5ab109b9656521f80a0df387269fc2ef7fd41c417cd6de35b57c"
+    },
+    "neovim/nvim-lspconfig": {
+      "commit": "5bfcc89fd155b4ffc02d18ab3b7d19c2d4e246a7",
+      "sha256": "c326ae208a7f385be0e3c635a6cd30025c57058499160f79f8763b551483d971"
+    },
+    "nvim-lua/plenary.nvim": {
+      "commit": "74b06c6c75e4eeb3108ec01852001636d85a932b",
+      "sha256": "d9e7562417b49f4c9c0bf6f7edeb1d798665d967dbfaad428b893c28f36478ba"
+    },
+    "nvim-lualine/lualine.nvim": {
+      "commit": "221ce6b2d999187044529f49da6554a92f740a96",
+      "sha256": "0bb7ae9af7c16ce56292f0fb38f57dfbdd48a071a5f08e0bff8bed6b9b02006b"
+    },
+    "nvim-mini/mini.ai": {
+      "commit": "bfb26d9072670c3aaefab0f53024b2f3729c8083",
+      "sha256": "0c59ece1c9cc048f868e844729e99682f587db14eef4fa26847dae67c24cde09"
+    },
+    "nvim-mini/mini.comment": {
+      "commit": "a0c721115faff8d05505c0a12dab410084d9e536",
+      "sha256": "cb87f4fabca575e05f711363656e7200b747a1032a6a17470ea28a15340bafb6"
+    },
+    "nvim-mini/mini.files": {
+      "commit": "22c64f010eef047ed270e29e7cc266cd4740787e",
+      "sha256": "588cd4236de5f44acd2e4c327b54f0b88e72f8d12951cdcd8859f6066e3f438a"
+    },
+    "nvim-mini/mini.hipatterns": {
+      "commit": "add8d8abad602787377ec5d81f6b248605828e0f",
+      "sha256": "51d1ef5ee69146e4fb38a02a93f5b825be38902d210c383d526513ad82d93bde"
+    },
+    "nvim-mini/mini.icons": {
+      "commit": "ff2e4f1d29f659cc2bad0f9256f2f6195c6b2428",
+      "sha256": "b3dbac011202021f88a1aada663dd8f25397c277a8517365b1beea6f6feb649f"
+    },
+    "nvim-mini/mini.pairs": {
+      "commit": "d5a29b6254dad07757832db505ea5aeab9aad43a",
+      "sha256": "e5b104adcf542d2924dd90e58a0eee576f2190f29f10bedc23b2cb9081e73797"
+    },
+    "nvim-neo-tree/neo-tree.nvim": {
+      "commit": "84c75e7a7e443586f60508d12fc50f90d9aee14e",
+      "sha256": "6d93df2bc00fe0b21f39416e15121b31ab2282934f37ae07d04285318cd7bf8c"
+    },
+    "nvim-neotest/neotest": {
+      "commit": "27bf921498043f7ecd821d6db68d05de244bbd02",
+      "sha256": "c94b3ee4745db088b6797bd4c729142ebed6547ea826d926536a4acb23882bcb"
+    },
+    "nvim-neotest/nvim-nio": {
+      "commit": "edcc181a875301dd21840189aa2f2f9ad69fc172",
+      "sha256": "8117ba9c573f208bab2755a8e7ae53499d65a0e9d47fac158afb70a50db6e37c"
+    },
+    "nvim-pack/nvim-spectre": {
+      "commit": "72f56f7585903cd7bf92c665351aa585e150af0f",
+      "sha256": "d51120acb3b14601045dea01f55084f1cd7ec75525998bc0c445d8a6114f47d8"
+    },
+    "nvim-telescope/telescope.nvim": {
+      "commit": "e69b434b968a33815e2f02a5c7bd7b8dd4c7d4b2",
+      "sha256": "c9bd9fc34f9181af2f030d26ac64ef8911b8caa223b5902f165bcda8410db14f"
+    },
+    "nvim-tree/nvim-web-devicons": {
+      "commit": "a4ae0b8c865d28e45eb364168ec0548cc54ab82b",
+      "sha256": "d10112407edbaeb43ccbe07f17eb1a92d245a1f7cb619d0fffe9c2bca282d042"
+    },
+    "nvim-treesitter/nvim-treesitter-textobjects": {
+      "commit": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187",
+      "sha256": "703e09b80b1c6d1ac0d08e9c3caece95079fdaf2ba6a21be625ed23ea47b30d8"
+    },
+    "rafamadriz/friendly-snippets": {
+      "commit": "7a1c9f7897a4eb078b157a04c7af81e5869215b1",
+      "sha256": "0d735979e6d200cf8bd3cd0e5a083a4bf5d5bb872acdadfb3f7b3d67dbbeac10"
+    },
+    "rcarriga/nvim-dap-ui": {
+      "commit": "cc9dd33aade7f20bae414d0cba163bc60d4d4b43",
+      "sha256": "6a4c051a40c0639bab135c19dc56a13b4dcb3161a9e292b4344d055ce4898e2c"
+    },
+    "saghen/blink.cmp": {
+      "commit": "b19413d214068f316c78978b08264ed1c41830ec",
+      "sha256": "d1f73bb199627a54d43098b1313b682514df48f3195d370cc9c4a10066b860dd"
+    },
+    "sindrets/diffview.nvim": {
+      "commit": "4516612fe98ff56ae0415a259ff6361a89419b0a",
+      "sha256": "b8270b24ac931a582105ad15d0f0151d27f235896ad18b9e9a7ec165d4ba0a12"
+    },
+    "stevearc/aerial.nvim": {
+      "commit": "2f9fb98946b915c327e6d918508af53d59d9952a",
+      "sha256": "fa96cf324e7377fb7d92f0bcd944a0fe69e47b635acaba3973beccee661b60dd"
+    },
+    "stevearc/conform.nvim": {
+      "commit": "d016443b1275c990cb7b278777e1129ee403191f",
+      "sha256": "d6837b755a53ebfe574fc4465b97743415053ff8e981dc5f5a1bd1053c01a8c3"
+    },
+    "stevearc/dressing.nvim": {
+      "commit": "2d7c2db2507fa3c4956142ee607431ddb2828639",
+      "sha256": "443b8227f4df5b1ad4ce0b6555a33cbdc95e9aa1849e3c35bca59da09fb578fa"
+    },
+    "stevearc/overseer.nvim": {
+      "commit": "2c23513a4fd3a3be0459b3b62996fb0732c2fd7e",
+      "sha256": "7cf4666dcf433a29b1efbee22bfb8603e214b604fe12c4aed6acf945b0dde8eb"
+    },
+    "tpope/vim-fugitive": {
+      "commit": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",
+      "sha256": "282aba4359b60d1ee9fcfe0ce4b64c78b3dbb78926db9fdf5d70440a74f7eec6"
+    }
+  },
+  "tmux": {
+    "AndreVicencio/tmux-flash": {
+      "commit": "fca00f887cd84a3386315e23c9d06d627cda9cd3",
+      "sha256": "4ff9294c43e9949b2f24ebd9f71fc4c4620f90cc3143a091ba28306a8a0e0d3b"
+    },
+    "Morantron/tmux-fingers": {
+      "commit": "fc3c750b8d73ac3e29675aae3b3ac6a00a0718f1",
+      "sha256": "49ecbb608abaa889eb32ba3dab5c4b66182e449da624ca8efaf5dbc8c24a7920"
+    },
+    "alexwforsythe/tmux-which-key": {
+      "commit": "85fb9756447b989f3b94e515d1e6ee7fec76cba2",
+      "sha256": "1c4b8d63c0415b7c54d969f2bb83419d209076717cddbe9cffd8635408db4533"
+    },
+    "catppuccin/tmux": {
+      "commit": "32d0a8d95d562dd064a62a09d41af136561ae659",
+      "sha256": "64e2d20c6bb733611a363654953c8b82c93af955a6d383b96ec3d886b3ae553c"
+    },
+    "christoomey/vim-tmux-navigator": {
+      "commit": "fb217852efb294a50a10507fc8d53709696b6e23",
+      "sha256": "425407b8223946edee90ecd24e99d05fbcf6a526e4c0297d5fd1efbda54ccdf2"
+    },
+    "niksingh710/minimal-tmux-status": {
+      "commit": "55476bf82e57002d4790754321fe8c87cd6829f0",
+      "sha256": "2914d1637bcfb23bc0f633d5c413dde6a0e4fdd5595bc5c55e10baca82751a56"
+    },
+    "omerxx/tmux-sessionx": {
+      "commit": "8df6df56639acedb5343a6db02cf58120ff09ef7",
+      "sha256": "723d83b15bd9fc0472e9033007b6d7c0c86d7c28dcf0cebab943f3dc4f916aa5"
+    },
+    "sainnhe/tmux-fzf": {
+      "commit": "ad64bb663096d497a8500469ecc64e9598058242",
+      "sha256": "ad0b2bd5235cee027fb67aa028274bcbce664b3d618ca89af914f96c797677f9"
+    },
+    "tmux-plugins/tmux-continuum": {
+      "commit": "0698e8f4b17d6454c71bf5212895ec055c578da0",
+      "sha256": "a1b9a2f0715163472ca713679204a1ca55d3f845cf1c659ae04222db3553424f"
+    },
+    "tmux-plugins/tmux-copycat": {
+      "commit": "d7f7e6c1de0bc0d6915f4beea5be6a8a42045c09",
+      "sha256": "9fba3f22fc51f79f14ae9419779e1268b5663f918a3d4b612d29773ab76286b7"
+    },
+    "tmux-plugins/tmux-open": {
+      "commit": "763d0a852e6703ce0f5090a508330012a7e6788e",
+      "sha256": "aeee405905203e811e3563c3e3243cf73ba53332da214b5bb17a22468e73bb85"
+    },
+    "tmux-plugins/tmux-pain-control": {
+      "commit": "32b760f6652f2305dfef0acd444afc311cf5c077",
+      "sha256": "11cadc167192527bfe044e8d466d8faa52336f86f4a705d4f59c960ea66fda74"
+    },
+    "tmux-plugins/tmux-resurrect": {
+      "commit": "cff343cf9e81983d3da0c8562b01616f12e8d548",
+      "sha256": "9f1dda18554291ee7f8a0f499e2af90bbadc2ebceb7a995bb13b76529fe0c5c9"
+    },
+    "tmux-plugins/tmux-sensible": {
+      "commit": "25cb91f42d020f675bb0a2ce3fbd3a5d96119efa",
+      "sha256": "0af1e1eb7139ded74fe03c1ebba7fb4533f5c7d345e42b73f718a9d822d88903"
+    },
+    "tmux-plugins/tmux-yank": {
+      "commit": "acfd36e4fcba99f8310a7dfb432111c242fe7392",
+      "sha256": "702c4f164fee51c70798264917e9c53854c2e357ddf6f1982ed89dba563d4e84"
+    },
+    "tmux-plugins/tpm": {
+      "commit": "e261deb1b47614eed3400089ce7197dc68acc4eb",
+      "sha256": "72d92c512270d4857e27519ac97b92a52cf149afe4d92f26860c710f60bbbe37"
+    }
+  },
+  "vim": {
+    "changyuheng/color-scheme-holokai-for-vim": {
+      "commit": "85a51301adaa6c62ffa41a5d2c051046d82447b1",
+      "sha256": "2b6ab05d89d909ecbc93405c44e92baa165ec3f8204ee8d35406a2728682ebad"
+    },
+    "christoomey/vim-tmux-navigator": {
+      "commit": "fb217852efb294a50a10507fc8d53709696b6e23",
+      "sha256": "425407b8223946edee90ecd24e99d05fbcf6a526e4c0297d5fd1efbda54ccdf2"
+    },
+    "ctrlpvim/ctrlp.vim": {
+      "commit": "0065942ef13ce28293e2b26cb622d035da050b44",
+      "sha256": "16e700aaacb6f6a9ca2976ef8e7b012c448bfdd0f1827b9ee10d75d1d7a7ada7"
+    },
+    "jiangmiao/auto-pairs": {
+      "commit": "39f06b873a8449af8ff6a3eee716d3da14d63a76",
+      "sha256": "86b09c8d7095ea7efeb6f24f5b7f2daadc77b392f4317b1779add4dec35b1316"
+    },
+    "junegunn/fzf": {
+      "commit": "d6d20a38bdd8df3befc8a24fcdbf45b7b60083dd",
+      "sha256": "344d060c94dc2349540bd431c7bf2599aa6e50d8ddd98f0ecc8d5e86bad07957"
+    },
+    "junegunn/fzf.vim": {
+      "commit": "fe5f1fd45418c1a4d905f44a59357008058cc789",
+      "sha256": "42aa88f49c92e52c090061877d72e28d4646a378f22dee514c90adc8f072314d"
+    },
+    "junegunn/gv.vim": {
+      "commit": "ed7e9c6a118d92462c7d709c34a92682b60fa9f7",
+      "sha256": "d11b34c4f480a3ccc63ffcd8b30109798bcdb37402aee3ec0f73e3e46b81efdd"
+    },
+    "markonm/traces.vim": {
+      "commit": "261602a6ee8d40d13522242ec5671456a230c17e",
+      "sha256": "f910b78547dae630ab672e92444b4dc588b704650ebee6d4b7758370e00cc9f0"
+    },
+    "mattn/calendar-vim": {
+      "commit": "f2bf2846221954e6a47f6659ff330e1a823c69eb",
+      "sha256": "d213d47ea78bad02a3c14c14ae869fb793f7b0fe6ebc7e3aa0cb4acd60795506"
+    },
+    "mileszs/ack.vim": {
+      "commit": "36e40f9ec91bdbf6f1adf408522a73a6925c3042",
+      "sha256": "36b40d9b45ebc3954269074e6cbd487eb84456fa92f584e6e063d7c60b91b28a"
+    },
+    "morhetz/gruvbox": {
+      "commit": "ef8864bb42bf244f0295d1c5a403b27e3d139695",
+      "sha256": "43a65372b04cdfdef0b61a5fa52c1a9977882adf05a32d900c6036490e5c5d13"
+    },
+    "pangloss/vim-javascript": {
+      "commit": "b26c9edb3563e02f5c0b20580f7cf9743e95b157",
+      "sha256": "b3529da6d49129f2bd81f97463b391268046138f5cdef73442d02abf741bc50b"
+    },
+    "preservim/nerdcommenter": {
+      "commit": "99b7a8dfa9dbb3a227b193c8909997ce85b3dbae",
+      "sha256": "a8edf682fc4db18059a6ee85cfc376056d5d8feb179c09bd6679d92a8fc091d2"
+    },
+    "preservim/nerdtree": {
+      "commit": "690d061b591525890f1471c6675bcb5bdc8cdff9",
+      "sha256": "6d2abd17b2cfcda247db29650900d63a823c9eb3489ad24ac16269b2e993d642"
+    },
+    "preservim/tagbar": {
+      "commit": "07cb8247487208124978daff8e13624667635457",
+      "sha256": "0974496e5985e6b095431a388acb1be4c0ebccf61fbfd113f7d0a063d2570117"
+    },
+    "stsewd/fzf-checkout.vim": {
+      "commit": "db0289a6c8e77b08a0150627733722fd07d5fa62",
+      "sha256": "5f5f4a2b9fc80c8579574917ff6e1753dd991b8fa6f99c3bac279437bb38eeda"
+    },
+    "tmhedberg/SimpylFold": {
+      "commit": "ff4c85197c5555715093c08a8d4f9d493c4d80cd",
+      "sha256": "8427cbe0f4654a28fd105b11fbd00fd2de20b825ac4b3822f235fa8f63a25220"
+    },
+    "tpope/vim-cucumber": {
+      "commit": "c0c9f5fd631632d794c6aa6d8d0ab13f834a1113",
+      "sha256": "91a25d27bc943fea76deb2865878fcd0d2090e7a35e5bb7de0b06d5b5561aff4"
+    },
+    "tpope/vim-dadbod": {
+      "commit": "6d1d41da4873a445c5605f2005ad2c68c99d8770",
+      "sha256": "c668651f4437a3a8b5b0b59d62c85819de67412c471b6678cd08f5fa3daa61ae"
+    },
+    "tpope/vim-fugitive": {
+      "commit": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",
+      "sha256": "282aba4359b60d1ee9fcfe0ce4b64c78b3dbb78926db9fdf5d70440a74f7eec6"
+    },
+    "tpope/vim-rhubarb": {
+      "commit": "5496d7c94581c4c9ad7430357449bb57fc59f501",
+      "sha256": "a1d09b6865afc540fd0a06409622bd23847966e5b60e86bce33d4e6ce992fe60"
+    },
+    "tpope/vim-sensible": {
+      "commit": "0ce2d843d6f588bb0c8c7eec6449171615dc56d9",
+      "sha256": "92c9c1f48db4c8dd077e406b55601ccdcc2e3b103c06a908c134c43aaf4d428a"
+    },
+    "tpope/vim-unimpaired": {
+      "commit": "db65482581a28e4ccf355be297f1864a4e66985c",
+      "sha256": "a6899bc10933208e531a112794be622966feadb9f8d1da5fb868a9716fc045c9"
+    },
+    "vim-test/vim-test": {
+      "commit": "82e34ba2dcd367c647bf3e03d2c010f6a57d6b2b",
+      "sha256": "39d5cb3f19e54bcd57f81734c5ef7bc5742aff3dce319ab139f6aa22fedb2077"
+    },
+    "vimwiki/vimwiki": {
+      "commit": "a54a3002e229c4b43d69ced170ff77663a5b2c40",
+      "sha256": "ad68659299a9bad78edadb260f850087ebe0dc94b048e31fd163dd40ea3e0d03"
+    }
+  },
+  "zsh": {
+    "ohmyzsh/ohmyzsh": {
+      "commit": "00c141115932577ef6b619e18e9238bf3ffdb283",
+      "sha256": "6a81f128901457a26c0c263e1d913446fe474a8ba63b5d8e3b2c01e1a8df61ff"
+    },
+    "romkatv/powerlevel10k": {
+      "commit": "00919c410b0b831044202028b0d77caa1a3a2f5a",
+      "sha256": "19ec0ad363071d37941ae25b5800dc210d0abcfe8643e97c27aec17cf15e789f"
+    },
+    "wfxr/forgit": {
+      "commit": "bcbe2c7e0fc3cfaa44c09bf74689b19bc8a5d1ae",
+      "sha256": "300e9d75a3edd901f02e7283062fbbb16685f1ffbe085ef985e3b86ebe4b1452"
+    },
+    "zsh-users/zsh-autosuggestions": {
+      "commit": "85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5",
+      "sha256": "20665e469e720e674964a66854d5534b9af78cdfd438512746ecd1ade8e819ce"
+    },
+    "zsh-users/zsh-completions": {
+      "commit": "496e684ffa1bc6bb7f89aada79943a40f10b2a00",
+      "sha256": "331cdd179ddf2b335951282ae97b72981807c004186f9a2bf8e6f9947bb6fdd8"
+    },
+    "zsh-users/zsh-syntax-highlighting": {
+      "commit": "0c549153c86faeac6078497c9c34a4abb11da001",
+      "sha256": "f33aa1b86af4411e517c2acfff02b56fdf94e873ca5c95687f0f5b65ef7dc871"
+    }
+  }
+}

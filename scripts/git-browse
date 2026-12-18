@@ -16,7 +16,7 @@ case "${1:-}" in
 esac
 
 git rev-parse --git-dir >/dev/null
-export PATH="$HOME/.local/opt/git-browse/bin:$PATH"
+export PATH="$HOME/.local/share/dotfiles/current/bin:$HOME/.local/opt/git-browse/bin:$PATH"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}/git-browse"
 if ! command -v delta >/dev/null || ! command -v lazygit >/dev/null; then
     echo 'Git Browse requires LazyGit with diffRenderers support and git-delta.' >&2

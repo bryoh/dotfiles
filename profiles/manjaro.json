@@ -1,0 +1,94 @@
+[
+  {
+    "package": "i3",
+    "files": [
+      ".config/i3/config",
+      ".config/i3/bar.conf",
+      ".config/i3/status",
+      ".config/i3/status.toml",
+      ".config/i3/bindings.conf",
+      ".config/i3/workspaces.conf",
+      ".config/i3/modes.conf",
+      ".config/i3/rules.conf",
+      ".config/i3/display",
+      ".config/i3/lock",
+      ".config/i3/snip-edit",
+      ".config/i3/keys.txt",
+      ".config/i3/i3status.conf",
+      ".config/polybar/config.ini",
+      ".config/polybar/launch.sh",
+      ".config/polybar/whats_playing.sh",
+      ".config/rofi/config.rasi",
+      ".config/fontconfig/conf.d/50-desktop-fonts.conf",
+      ".gtkrc-2.0",
+      ".config/gtk-3.0/settings.ini",
+      ".config/gtk-4.0/settings.ini",
+      ".config/feh/keys",
+      ".config/feh/buttons",
+      ".config/feh/themes",
+      ".config/zathura/zathurarc"
+    ]
+  },
+  {
+    "package": "bash",
+    "files": [
+      ".bashrc"
+    ]
+  },
+  {
+    "package": "vim",
+    "files": [
+      ".tern-project"
+    ]
+  },
+  {
+    "package": "manjaro",
+    "previous": "urxvt",
+    "files": [
+      ".Xresources"
+    ]
+  },
+  {
+    "package": "manjaro",
+    "files": [
+      ".xprofile",
+      ".config/picom/picom.conf",
+      ".local/bin/manjaro-clipboard.py"
+    ]
+  },
+  {
+    "package": "manjaro/.local/bin",
+    "target": ".local/bin",
+    "previous": "scripts",
+    "files": [
+      "wal-set"
+    ]
+  },
+  {
+    "package": "i3-wallpapers",
+    "target": ".local/share/backgrounds",
+    "files": [
+      "i3-1680x1050.png",
+      "i3-1920x1080.png",
+      "i3-1920x1200.png",
+      "i3-2048x1152.png",
+      "i3-2560x1440.png",
+      "i3-3840x2160.png"
+    ]
+  },
+  {
+    "package": "fonts/.fonts",
+    "target": ".local/share/fonts/dotfiles",
+    "files": [
+      "PowerlineSymbols.otf",
+      "System San Francisco Display Bold.ttf",
+      "System San Francisco Display Regular.ttf",
+      "System San Francisco Display Thin.ttf",
+      "System San Francisco Display Ultralight.ttf",
+      "fa-brands-400.ttf",
+      "fa-regular-400.ttf",
+      "fa-solid-900.ttf",
+      "fontawesome-webfont.ttf"
+    ]
+  }
+]

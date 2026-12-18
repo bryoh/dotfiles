@@ -1,0 +1,24 @@
+#!/bin/sh
+# Shared by Zsh, tmux and Neovim. Read or write UTF-8 on standard I/O.
+set -eu
+case "${1:-}" in copy|paste) ;; *) echo 'Usage  dot-clipboard copy|paste' >&2; exit 2 ;; esac
+if [ "$(uname -s)" = Darwin ]; then
+    exec "pb$1"
+elif [ -n "${WSL_INTEROP:-}${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/version 2>/dev/null; then
+    if [ "$1" = copy ]; then
+        exec powershell.exe -NoProfile -Command '
+          $bytes = [System.IO.MemoryStream]::new()
+          [Console]::OpenStandardInput().CopyTo($bytes)
+          $text = [System.Text.Encoding]::UTF8.GetString($bytes.ToArray())
+          Set-Clipboard -Value ($text -replace "`r?`n", "`r`n")'
+    fi
+    exec powershell.exe -NoProfile -Command '
+      $text = ([string](Get-Clipboard -Raw)).Replace("`r`n", "`n")
+      $bytes = [System.Text.Encoding]::UTF8.GetBytes($text)
+      [Console]::OpenStandardOutput().Write($bytes, 0, $bytes.Length)'
+elif [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null; then
+    if [ "$1" = paste ]; then exec wl-paste --no-newline; fi
+    exec wl-copy
+fi
+if [ "$1" = paste ]; then exec xclip -selection clipboard -out; fi
+exec xclip -selection clipboard -in

@@ -1,6 +1,6 @@
 return {
   "epwalsh/obsidian.nvim",
-  enabled = vim.fn.isdirectory(vim.g.manjaro_vault) == 1,
+  enabled = vim.g.obsidian_vault ~= nil and vim.fn.isdirectory(vim.g.obsidian_vault) == 1,
   event = "VeryLazy",
   dependencies = {
     "nvim-lua/plenary.nvim",
@@ -15,7 +15,7 @@ return {
       workspaces = {
         {
           name = "work",
-          path = vim.g.manjaro_vault,
+          path = vim.g.obsidian_vault,
         },
       },
       daily_notes = {
@@ -45,7 +45,7 @@ return {
     vim.keymap.set("n", "<localleader>fo", function()
       require("telescope.builtin").find_files({
         prompt_title = "Search Obsidian Notes",
-        cwd = vim.g.manjaro_vault,
+        cwd = vim.g.obsidian_vault,
         hidden = true,
       })
     end, { desc = "Search Obsidian Notes" })

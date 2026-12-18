@@ -66,7 +66,7 @@ return {
         "--completion-style=detailed",
         "--header-insertion=iwyu",
         "--suggest-missing-includes",
-        "--query-driver=/usr/bin/g++",
+        "--query-driver=" .. (vim.fn.exepath("g++") ~= "" and vim.fn.exepath("g++") or "g++"),
       },
       capabilities = capabilities,
       filetypes = { "c", "cpp", "objc", "objcpp" },

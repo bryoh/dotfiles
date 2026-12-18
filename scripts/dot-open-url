@@ -1,0 +1,12 @@
+#!/bin/sh
+# tmux-fingers sends the selected URL on stdin.
+set -eu
+url=$(cat)
+case "$url" in http://*|https://*) ;; *) exit 2 ;; esac
+if [ "$(uname -s)" = Darwin ]; then
+    exec open "$url"
+elif [ -n "${WSL_INTEROP:-}${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/version 2>/dev/null; then
+    if command -v wslview >/dev/null; then exec wslview "$url"; fi
+    exec explorer.exe "$url"
+fi
+exec xdg-open "$url"

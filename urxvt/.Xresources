@@ -61,7 +61,7 @@ XTerm*disallowedWindowOps: 20,21,SetXProp
 Xcursor.theme: xcursor-breeze-snow
 Xcursor.size:                     0
 
-URxvt.font: xft:MesloLGS Nerd Font Mono:size=10
+URxvt.font:                       9x15,xft:TerminessTTFNerdFontMono
 
 ! alternative font settings with 'terminus':
 ! URxvt.font:      -xos4-terminus-medium-r-normal--16-160-72-72-c-80-iso10646-1
@@ -222,7 +222,7 @@ URxvt.keysym.Shift-Control-Down:  \033[1;6B
 ! URxvt*tab-fg:                     colour
 ! URxvt*tabbar-bg:                  colour
 ! URxvt*tabbar-fg:                  colour
-URxvt.url-launcher: xdg-open
+! URxvt*url-launcher:               string
 
 ! The Terminus font uses the following X-names:
 ! -xos4-terminus-medium-r-normal--12-120-72-72-c-60-iso10646-1

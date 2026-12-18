@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Match the active display without regenerating the desktop colour palette.
+set -eu
+backgrounds=$HOME/.local/share/backgrounds
+default=$backgrounds/manjaro.jpg
+case "${1:-}" in
+    --restore)
+        resolution=$(xrandr --current | awk '/\*/ { print $1; exit }')
+        image=$backgrounds/i3-$resolution.png
+        if [[ ! -f $image && -s $HOME/.cache/wal/wal ]]; then
+            previous=$(cat "$HOME/.cache/wal/wal")
+            [[ ! -f $previous ]] || image=$previous
+        fi
+        [[ -f $image ]] || image=$default ;;
+    --random)
+        image=$(find "$HOME/Pictures" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) 2>/dev/null | shuf -n 1)
+        image=${image:-$default} ;;
+    '') printf 'Usage   wal-set <image> | --restore | --random\n'; exit 1 ;;
+    *) image=$(realpath -- "$1") ;;
+esac
+test -f "$image"
+if [[ $1 != --restore ]]; then wal -n -s -e -q -i "$image"; fi
+feh --no-fehbg --bg-fill "$image"
+if [[ -f $HOME/.cache/wal/colors.Xresources ]]; then xrdb -merge "$HOME/.cache/wal/colors.Xresources"; fi
+if [[ $1 != --restore ]]; then
+    if tmux list-sessions >/dev/null 2>&1; then tmux source-file "$HOME/.tmux.conf"; fi
+    i3-msg reload >/dev/null || :
+    polybar-msg cmd restart >/dev/null 2>&1 || :
+fi

@@ -1,0 +1,85 @@
+[
+  {
+    "package": "nvim",
+    "files": [
+      ".config/nvim/init.lua",
+      ".config/nvim/lua/config/autocmds.lua",
+      ".config/nvim/lua/config/keymaps.lua",
+      ".config/nvim/lua/config/lazy.lua",
+      ".config/nvim/lua/config/options.lua",
+      ".config/nvim/lua/plugins/aerial_nvim.lua",
+      ".config/nvim/lua/plugins/bufferline.lua",
+      ".config/nvim/lua/plugins/dressing.lua",
+      ".config/nvim/lua/plugins/gitsigns.lua",
+      ".config/nvim/lua/plugins/init.lua",
+      ".config/nvim/lua/plugins/lsp/dap.lua",
+      ".config/nvim/lua/plugins/lsp/lspconfig.lua",
+      ".config/nvim/lua/plugins/mini-files.lua",
+      ".config/nvim/lua/plugins/neo-tree.lua",
+      ".config/nvim/lua/plugins/nvim-cmp.lua",
+      ".config/nvim/lua/plugins/obsidian.lua",
+      ".config/nvim/lua/plugins/overseer.lua",
+      ".config/nvim/lua/plugins/spectre/spectre.lua",
+      ".config/nvim/lua/plugins/telescope.lua",
+      ".config/nvim/lua/plugins/tmux_nvim.lua",
+      ".config/nvim/lua/plugins/vscode_nvim.lua",
+      ".config/nvim/stylua.toml"
+    ]
+  },
+  {
+    "package": "zsh",
+    "files": [
+      ".zshrc",
+      ".p10k.zsh"
+    ]
+  },
+  {
+    "package": "tmux",
+    "files": [
+      ".tmux.conf",
+      ".config/tmux/keys"
+    ]
+  },
+  {
+    "package": "vim",
+    "files": [
+      ".vimrc"
+    ]
+  },
+  {
+    "package": "common",
+    "previous": "manjaro",
+    "files": [
+      ".config/git-browse/browser.yml",
+      ".config/git-browse/all.yml",
+      ".config/git-browse/render"
+    ]
+  },
+  {
+    "package": "scripts",
+    "target": ".local/bin",
+    "files": [
+      "git-browse",
+      "dot-clipboard",
+      "dot-open-url"
+    ]
+  },
+  {
+    "package": "zsh/p10k_profiles",
+    "target": ".config/zsh/p10k_profiles",
+    "files": [
+      "classic.p10k.zsh",
+      "lean.p10k.zsh",
+      "rainbow.p10k.zsh"
+    ]
+  },
+  {
+    "package": "i3",
+    "files": [
+      ".config/ranger/commands.py",
+      ".config/ranger/scope.sh",
+      ".config/ranger/rc.conf",
+      ".config/ranger/rifle.conf"
+    ]
+  }
+]

@@ -1,3 +1,4 @@
+export PATH="$HOME/.local/share/dotfiles/current/bin:$HOME/.local/bin:$PATH"
 # Hyper-V login default. Alt+X changes the size for the current session.
 if [ -x "$HOME/.config/i3/test-modes-once" ]; then
     "$HOME/.config/i3/test-modes-once" || :

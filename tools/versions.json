@@ -1,0 +1,219 @@
+{
+  "bat": {
+    "assets": {
+      "darwin-arm64": {
+        "sha256": "b3ed5a7515545445881f1036f0cc1b708c2b86cbce01c1b4033f38e0cfcc7b3c",
+        "url": "https://github.com/sharkdp/bat/releases/download/v0.25.0/bat-v0.25.0-aarch64-apple-darwin.tar.gz"
+      },
+      "darwin-x86_64": {
+        "sha256": "b974aa834b6b65610090aed2bc7310d11c6f500105696d23a130aee24fd8380f",
+        "url": "https://github.com/sharkdp/bat/releases/download/v0.25.0/bat-v0.25.0-x86_64-apple-darwin.tar.gz"
+      },
+      "linux-aarch64": {
+        "sha256": "d155df218dc2d662da191e2dacddc71c90197b62ebe7e2923a659e5dd055d5cb",
+        "url": "https://github.com/sharkdp/bat/releases/download/v0.25.0/bat-v0.25.0-aarch64-unknown-linux-gnu.tar.gz"
+      },
+      "linux-x86_64": {
+        "sha256": "31bbbcc0d9f5abe16399425c98ffbf21aaa0ce190c7b75d4f32297696ff32b81",
+        "url": "https://github.com/sharkdp/bat/releases/download/v0.25.0/bat-v0.25.0-x86_64-unknown-linux-gnu.tar.gz"
+      }
+    },
+    "version": "0.25.0"
+  },
+  "delta": {
+    "assets": {
+      "darwin-arm64": {
+        "sha256": "6ba38dce9f91ee1b9a24aa4aede1db7195258fe176c3f8276ae2d4457d8170a0",
+        "url": "https://github.com/dandavison/delta/releases/download/0.18.2/delta-0.18.2-aarch64-apple-darwin.tar.gz"
+      },
+      "darwin-x86_64": {
+        "sha256": "e9b5c4a9e73d2119c687e074f0d97f188e30e5fe8ae0e6d455755f74bb5cc0cf",
+        "url": "https://github.com/dandavison/delta/releases/download/0.18.2/delta-0.18.2-x86_64-apple-darwin.tar.gz"
+      },
+      "linux-aarch64": {
+        "sha256": "adf7674086daa4582f598f74ce9caa6b70c1ba8f4a57d2911499b37826b014f9",
+        "url": "https://github.com/dandavison/delta/releases/download/0.18.2/delta-0.18.2-aarch64-unknown-linux-gnu.tar.gz"
+      },
+      "linux-x86_64": {
+        "sha256": "99607c43238e11a77fe90a914d8c2d64961aff84b60b8186c1b5691b39955b0f",
+        "url": "https://github.com/dandavison/delta/releases/download/0.18.2/delta-0.18.2-x86_64-unknown-linux-gnu.tar.gz"
+      }
+    },
+    "version": "0.18.2"
+  },
+  "fd": {
+    "assets": {
+      "darwin-arm64": {
+        "sha256": "ae6327ba8c9a487cd63edd8bddd97da0207887a66d61e067dfe80c1430c5ae36",
+        "url": "https://github.com/sharkdp/fd/releases/download/v10.2.0/fd-v10.2.0-aarch64-apple-darwin.tar.gz"
+      },
+      "darwin-x86_64": {
+        "sha256": "991a648a58870230af9547c1ae33e72cb5c5199a622fe5e540e162d6dba82d48",
+        "url": "https://github.com/sharkdp/fd/releases/download/v10.2.0/fd-v10.2.0-x86_64-apple-darwin.tar.gz"
+      },
+      "linux-aarch64": {
+        "sha256": "6de8be7a3d8ca27954a6d1e22bc327af4cf6fc7622791e68b820197f915c422b",
+        "url": "https://github.com/sharkdp/fd/releases/download/v10.2.0/fd-v10.2.0-aarch64-unknown-linux-gnu.tar.gz"
+      },
+      "linux-x86_64": {
+        "sha256": "5f9030bcb0e1d03818521ed2e3d74fdb046480a45a4418ccff4f070241b4ed25",
+        "url": "https://github.com/sharkdp/fd/releases/download/v10.2.0/fd-v10.2.0-x86_64-unknown-linux-gnu.tar.gz"
+      }
+    },
+    "version": "10.2.0"
+  },
+  "fzf": {
+    "assets": {
+      "darwin-arm64": {
+        "sha256": "2fc1de9545e49efce63a7c1f8cd2616c0c112478867d5a99e5b24570038a57a1",
+        "url": "https://github.com/junegunn/fzf/releases/download/v0.65.1/fzf-0.65.1-darwin_arm64.tar.gz"
+      },
+      "darwin-x86_64": {
+        "sha256": "818c58844a200926b58391810c30be0c9f83822ad6e224fab9ee6e8b7e60c836",
+        "url": "https://github.com/junegunn/fzf/releases/download/v0.65.1/fzf-0.65.1-darwin_amd64.tar.gz"
+      },
+      "linux-aarch64": {
+        "sha256": "218bbc9ff8bca05d3d6f562e946dbbaf87bb6a6c48e8d65fba6568ad0ee87d6e",
+        "url": "https://github.com/junegunn/fzf/releases/download/v0.65.1/fzf-0.65.1-linux_arm64.tar.gz"
+      },
+      "linux-x86_64": {
+        "sha256": "b1ee29f7dac89c6dc501300d930580fdee93f42317e16aae656cfaedbd09f2a4",
+        "url": "https://github.com/junegunn/fzf/releases/download/v0.65.1/fzf-0.65.1-linux_amd64.tar.gz"
+      }
+    },
+    "version": "0.65.1"
+  },
+  "gitstatusd": {
+    "assets": {
+      "darwin-arm64": {
+        "sha256": "eae979e990ca37c56ee39fadd0c3f392cbbd0c6bdfb9a603010be60d9e48910a",
+        "url": "https://github.com/romkatv/gitstatus/releases/download/v1.5.4/gitstatusd-darwin-arm64.tar.gz"
+      },
+      "darwin-x86_64": {
+        "sha256": "9fd3913ec1b6b856ab6e08a99a2343f0e8e809eb6b62ca4b0963163656c668e6",
+        "url": "https://github.com/romkatv/gitstatus/releases/download/v1.5.4/gitstatusd-darwin-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "sha256": "32b57eb28bf6d80b280e4020a0045184f8ca897b20b570c12948aa6838673225",
+        "url": "https://github.com/romkatv/gitstatus/releases/download/v1.5.4/gitstatusd-linux-aarch64.tar.gz"
+      },
+      "linux-x86_64": {
+        "sha256": "9633816e7832109e530c9e2532b11a1edae08136d63aa7e40246c0339b7db304",
+        "url": "https://github.com/romkatv/gitstatus/releases/download/v1.5.4/gitstatusd-linux-x86_64.tar.gz"
+      }
+    },
+    "version": "1.5.4"
+  },
+  "lazygit": {
+    "assets": {
+      "darwin-arm64": {
+        "sha256": "fe9fec74347dd42eb82d89c85ad0cfc8182b127d64ab1abc10168ae5c810862e",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_darwin_arm64.tar.gz"
+      },
+      "darwin-x86_64": {
+        "sha256": "c1959acf74a07087eb5892a7064981a16b8438973723950a2936d6e76a3b1901",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_darwin_x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "sha256": "13b33efd07da18bb72728c794aafbcd5a5f6dd21ad427a235e4edf161660ccce",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_arm64.tar.gz"
+      },
+      "linux-x86_64": {
+        "sha256": "a6d8b2b1e193f5a51cd69d7f33009d38842e57740a38099deb0a2865cd7c58a4",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_x86_64.tar.gz"
+      }
+    },
+    "version": "0.68.0"
+  },
+  "nvim": {
+    "assets": {
+      "darwin-arm64": {
+        "sha256": "17d22826f19fe28a11f9ab4bee13c43399fdcce485eabfa2bea6c5b3d660740f",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.11.3/nvim-macos-arm64.tar.gz"
+      },
+      "darwin-x86_64": {
+        "sha256": "6ea6a62a611fa6e515a92b1a327dadfd7826d5b3d2c514f1f5ef1de36c710e05",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.11.3/nvim-macos-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "sha256": "ed53af6b8125475003b8a44a2b73d39fa6cc38243ec39c31e2f85062c302ccaa",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.11.3/nvim-linux-arm64.tar.gz"
+      },
+      "linux-x86_64": {
+        "sha256": "02b808a3ee8fc30161e07fe3c3edfb24b28bd0295323ac5dbdd8ec7012cac67d",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.11.3/nvim-linux-x86_64.tar.gz"
+      }
+    },
+    "version": "0.11.3"
+  },
+  "ranger": {
+    "assets": {
+      "source": {
+        "sha256": "7ad75e0d1b29087335fbb1691b05a800f777f4ec9cba84faa19355075d7f0f89",
+        "url": "https://codeload.github.com/ranger/ranger/tar.gz/refs/tags/v1.9.4"
+      }
+    },
+    "version": "1.9.4"
+  },
+  "rg": {
+    "assets": {
+      "darwin-arm64": {
+        "sha256": "24ad76777745fbff131c8fbc466742b011f925bfa4fffa2ded6def23b5b937be",
+        "url": "https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-aarch64-apple-darwin.tar.gz"
+      },
+      "darwin-x86_64": {
+        "sha256": "fc87e78f7cb3fea12d69072e7ef3b21509754717b746368fd40d88963630e2b3",
+        "url": "https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-x86_64-apple-darwin.tar.gz"
+      },
+      "linux-aarch64": {
+        "sha256": "c827481c4ff4ea10c9dc7a4022c8de5db34a5737cb74484d62eb94a95841ab2f",
+        "url": "https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-aarch64-unknown-linux-gnu.tar.gz"
+      },
+      "linux-x86_64": {
+        "sha256": "4cf9f2741e6c465ffdb7c26f38056a59e2a2544b51f7cc128ef28337eeae4d8e",
+        "url": "https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-x86_64-unknown-linux-musl.tar.gz"
+      }
+    },
+    "version": "14.1.1"
+  },
+  "tmux": {
+    "assets": {
+      "source": {
+        "sha256": "16216bd0877170dfcc64157085ba9013610b12b082548c7c9542cc0103198951",
+        "url": "https://github.com/tmux/tmux/releases/download/3.5a/tmux-3.5a.tar.gz"
+      }
+    },
+    "version": "3.5a"
+  },
+  "tmux-fingers": {
+    "assets": {
+      "darwin-arm64": {
+        "sha256": "32b94499f3569d548a6dffd0d89d88e1d6a600c7a8aa891d2b0ee6cc068a720c",
+        "url": "https://github.com/Morantron/tmux-fingers/releases/download/2.7.1/tmux-fingers-2.7.1-macos-arm64"
+      },
+      "linux-x86_64": {
+        "sha256": "48460fd9a9216d8a461e936b89ac6850a9022467d46ddafa24cfad0bb6cd10cf",
+        "url": "https://github.com/Morantron/tmux-fingers/releases/download/2.7.1/tmux-fingers-2.7.1-linux-x86_64"
+      }
+    },
+    "version": "2.7.1"
+  },
+  "vim": {
+    "assets": {
+      "source": {
+        "sha256": "315721807e467726cf1d6848f09c9b37216d33b7b37ec2b70b8a00fa080948be",
+        "url": "https://codeload.github.com/vim/vim/tar.gz/refs/tags/v9.1.1623"
+      }
+    },
+    "version": "9.1.1623"
+  },
+  "zsh": {
+    "assets": {
+      "source": {
+        "sha256": "9b8d1ecedd5b5e81fbf1918e876752a7dd948e05c1a0dba10ab863842d45acd5",
+        "url": "https://www.zsh.org/pub/old/zsh-5.9.tar.xz"
+      }
+    },
+    "version": "5.9"
+  }
+}

@@ -8,7 +8,7 @@ images=$5
 mime=$(file --mime-type -Lb -- "$path") || exit 1
 
 # Keep previews bounded, especially when jumping through large directories.
-trim() { head -c 256K | head -n 200; }
+trim() { head -c 262144 | head -n 200; }
 if [ "$images" = True ]; then
     case "$mime" in
         image/svg+xml) ;;  # Show the XML without running a converter.
@@ -26,7 +26,7 @@ case "$mime" in
         pdftotext -l 10 -nopgbrk -q "$path" - | trim | fmt -s -w "$width"
         exit 0 ;;
     text/html|application/xhtml+xml)
-        head -c 256K -- "$path" | w3m -T text/html -dump -cols "$width" | trim
+        head -c 262144 -- "$path" | w3m -T text/html -dump -cols "$width" | trim
         exit 0 ;;
     text/*|*/xml|*+xml|application/json|*+json|application/javascript)
         if command -v bat >/dev/null; then

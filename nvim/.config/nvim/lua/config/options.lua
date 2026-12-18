@@ -11,8 +11,10 @@ vim.g.maplocalleader = [[\]]
 -- vim.g.codeium_chat_embedded = true
 -- vim.g.codeium_chat_in_editor = true
 
--- OSC 52 clipboard support (SSH + Tmux compatible)
-if vim.env.SSH_TTY or vim.env.SSH_CONNECTION or (vim.env.TMUX and not vim.env.DISPLAY) then
+-- Prefer the host clipboard in local tmux sessions, including WSL without X11.
+local wsl = vim.fn.has("wsl") == 1 or (vim.env.WSL_INTEROP or "") ~= "" or (vim.env.WSL_DISTRO_NAME or "") ~= ""
+local desktop = vim.env.DISPLAY or vim.env.WAYLAND_DISPLAY or vim.fn.has("macunix") == 1 or wsl
+if vim.env.SSH_TTY or vim.env.SSH_CONNECTION or (vim.env.TMUX and not desktop) then
   vim.opt.clipboard = "unnamedplus"
 
   local function copy(lines, _)
@@ -33,5 +35,12 @@ if vim.env.SSH_TTY or vim.env.SSH_CONNECTION or (vim.env.TMUX and not vim.env.DI
     name = "OSC 52",
     copy = { ["+"] = copy, ["*"] = copy },
     paste = { ["+"] = paste, ["*"] = paste },
+  }
+elseif wsl and vim.fn.executable("dot-clipboard") == 1 then
+  vim.g.clipboard = {
+    name = "Windows clipboard",
+    copy = { ["+"] = "dot-clipboard copy", ["*"] = "dot-clipboard copy" },
+    paste = { ["+"] = "dot-clipboard paste", ["*"] = "dot-clipboard paste" },
+    cache_enabled = 0,
   }
 end

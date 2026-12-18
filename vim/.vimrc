@@ -1,15 +1,18 @@
 set nocompatible              " be iMproved, required
 set t_Co=256
 
-" Plugins are native Vim packages under ~/.vim/pack/dotfiles/start.
+" Use one package tree without loading duplicates from previous installs.
+if isdirectory(expand('~/.local/share/dotfiles/current/vim/pack'))
+  let &packpath = expand('~/.local/share/dotfiles/current/vim') . ',' . $VIMRUNTIME
+endif
 " Native package loading happens after vimrc, so add theme runtime now.
 packadd! color-scheme-holokai-for-vim
 filetype plugin indent on    " required
 
-set nu "set number 
+set nu "set number
 set rnu "I like relative line numbers now"
-set ruler 
-set wildmenu 
+set ruler
+set wildmenu
 set wildmode=longest:full,full
 if exists("+inccommand")
   set inccommand=split
@@ -35,15 +38,9 @@ set directory=~/.vim/swap//
 set undodir=~/.vim/undo//
 
 " Copy with leader key * from/to vim + from/to system
-if has("clipboard")
-  set clipboard=unnamedplus
-  noremap <Leader>y "+y
-  noremap <Leader>p "+p
-  noremap <Leader>Y "+y
-  noremap <Leader>P "+p
-elseif executable('xclip') && !empty($DISPLAY)
+if executable('dot-clipboard')
   function! s:Copy(text) abort
-    call system('xclip -selection clipboard -in', a:text)
+    call system('dot-clipboard copy', a:text)
   endfunction
   function! s:Selection(type) abort
     let l:save = getreginfo('z')
@@ -59,7 +56,7 @@ elseif executable('xclip') && !empty($DISPLAY)
   endfunction
   function! s:Paste() abort
     let l:save = getreginfo('z')
-    call setreg('z', system('xclip -selection clipboard -out'))
+    call setreg('z', system('dot-clipboard paste'))
     silent normal! "zp
     call setreg('z', l:save)
   endfunction
@@ -68,11 +65,17 @@ elseif executable('xclip') && !empty($DISPLAY)
   nnoremap <silent> <Leader>Y :call <SID>Copy(getline('.') . "\n")<CR>
   nnoremap <silent> <Leader>p :call <SID>Paste()<CR>
   nnoremap <silent> <Leader>P :call <SID>Paste()<CR>
+elseif has("clipboard")
+  set clipboard=unnamedplus
+  noremap <Leader>y "+y
+  noremap <Leader>p "+p
+  noremap <Leader>Y "+y
+  noremap <Leader>P "+p
 endif
 noremap <Leader>b :Buffers<CR>
 nnoremap <Leader>f :Rg<CR>
 
-"Split behavior 
+"Split behavior
 "set splitbelow
 set splitright
 set previewheight=20
@@ -134,7 +137,7 @@ else
   colorscheme default
 endif
 " ---------------------------------- "
-"  Python Stuff 
+"  Python Stuff
 " ---------------------------------- "
 map <F8> oconte=context if 'context' in locals() else None<CR>__import__('ipdb').set_trace() <CR><Esc>
 "
@@ -150,7 +153,7 @@ if executable('rg')
 endif
 " Configure  Syntax hightlighting, look and feel
 " ---------------------------------------------- "
-"tab to 4 spaces rules 
+"tab to 4 spaces rules
 if has("autocmd")
     " Use filetype detection and file-based automatic indenting.
     filetype plugin indent on
@@ -174,7 +177,7 @@ au BufNewFile,BufRead *.py
     \ set softtabstop=4 |
     \ set shiftwidth=4 |
     \ set expandtab |
-    \ set autoindent | 
+    \ set autoindent |
     \ set fileformat=unix
 
 "Black settings
@@ -191,7 +194,7 @@ nmap <silent> t<C-s> :TestSuite<CR>
 nmap <silent> t<C-l> :TestLast<CR>
 nmap <silent> t<C-g> :TestVisit<CR>
 
-"pytest mapping 
+"pytest mapping
 "nmap <silent><Leader>f <Esc>:Pytest file<CR>
 "nmap <silent><Leader>c <Esc>:Pytest class<CR>
 "nmap <silent><Leader>m <Esc>:Pytest method<CR>
@@ -216,21 +219,21 @@ let g:snipMate = {}
 " let g:snips_trigger_key = '<tab>'
 
 " ---------------------------------------------- "
-" Configure File browsing 
+" Configure File browsing
 " ---------------------------------------------- "
-"Get NERDTree 
+"Get NERDTree
 "Open NERDTree with Ctrl-n
 nnoremap <C-n> :NERDTreeToggle<CR>
 "autocmd VimEnter * NERDTree
-"autocmd VimEnter * wincmd p " Do not focus cursor on NERDTree 
+"autocmd VimEnter * wincmd p " Do not focus cursor on NERDTree
 let NERDTreeMinimalUI = 1
 let NERDTreeDirArrows = 1
 let NERDTreeIgnore=['^node_modules$[[dir]]', '\.pyc$', '\~$'] "ignore files in NERDTree
 let NERDTreeShowLineNumbers=1
 autocmd FileType nerdtree setlocal relativenumber
 
-" Git stuff 
-let g:gitgutter_max_signs = 500  " default value for detecting changes 
+" Git stuff
+let g:gitgutter_max_signs = 500  " default value for detecting changes
 
 "Powerline-plugin
 "python from powerline.vim import setup as powerline_setup
@@ -244,7 +247,7 @@ let g:task_rc_override = 'rc.defaultheight=0'
 let g:task_rc_override = 'rc.defaultwidth=0'
 au BufNewFile,BufRead Jenkinsfile setf groovy
 
-" vimwiki 
+" vimwiki
 "
 let wiki_1 = {}
 let wiki_1.path = '~/friendly-barnacle/vimwiki/'

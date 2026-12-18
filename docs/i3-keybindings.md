@@ -43,7 +43,7 @@ Both tmux launchers attach to the session named `main`, creating it if needed.
 
 ### Keyboard links and jumps inside tmux
 
-Press and release `]` first. The [tmux shortcuts](../tmux/.tmux.conf) work in either terminal.
+Press and release `]` first. The [shared tmux shortcuts](../tmux/.tmux.conf) work in either terminal.
 
 Press `]` → `?` to search by shortcut, group or action. Try `flash`, `URL` or `panes`. Use the arrow keys to move. `Enter` shows the selected shortcut in the status bar for six seconds without running it. `Esc` closes the menu. Sequences starting with `]` → `[` use copy mode. Shortcuts in the **Direct** group work without the prefix.
 
@@ -56,7 +56,7 @@ Press `]` → `?` to search by shortcut, group or action. Try `flash`, `URL` or 
 
 [tmux-fingers](https://github.com/Morantron/tmux-fingers) places pink labels over the start of matches. [tmux-flash](https://github.com/AndreVicencio/tmux-flash) puts them after the search text. Press `Esc` to cancel either picker. After a Flash jump, press `q` to leave copy mode.
 
-For a fresh ARM64 Linux installation, build tmux-fingers in `~/.tmux/plugins/tmux-fingers` with `shards build tmux-fingers --release --production` using Crystal 1.19 or newer and a C toolchain. Reload tmux with `]` → `r`. Flash uses Python 3.
+The [shared installer](../README.md) installs both plugins. On ARM64 Linux it can reuse tmux-fingers 2.7.1 or build it with Crystal and Shards.
 
 ### Git log browser
 
@@ -74,7 +74,7 @@ Inside a repository, press `]` → `Shift+G` to open the current branch in a new
 
 This is a full LazyGit session. Selecting a commit previews it. Pressing `Space` requests a checkout.
 
-The [launcher](../scripts/git-browse) looks in `~/.local/opt/git-browse/bin` first, then on `PATH`. For a fresh install, place [LazyGit 0.68.0](https://github.com/jesseduffield/lazygit/releases/tag/v0.68.0) and [Delta](https://github.com/dandavison/delta) there as `lazygit` and `delta`. The [browser profile](../manjaro/.config/git-browse/browser.yml) is separate from the regular LazyGit configuration.
+The [launcher](../scripts/git-browse) uses the pinned LazyGit and Delta binaries. The [browser profile](../common/.config/git-browse/browser.yml) stays separate from your regular LazyGit configuration.
 
 ## Clipboard and snipping
 

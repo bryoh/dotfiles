@@ -1,4 +1,4 @@
-"""Fuzzy navigation for Ranger on Manjaro."""
+"""Fuzzy navigation for Ranger."""
 
 import os
 import subprocess
