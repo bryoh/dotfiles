@@ -35,6 +35,11 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result.stdout + result.stderr
 
+    def test_check_works_without_a_terminal(self):
+        del self.env["TERM"]
+        output = self.command(REPO / "stow-dotfiles", "--profile", "linux", "--check")
+        self.assertIn("Verified locked tools and plugins.", output)
+
     def test_shell_and_editors(self):
         self.env["PATH"] = os.environ["PATH"]
         output = self.command(self.current / "bin/zsh", "-ic",

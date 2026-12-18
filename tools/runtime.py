@@ -30,6 +30,8 @@ def digest(*values):
 
 # Bump a recipe when its build steps change. Editing diagnostics costs no rebuild.
 RECIPES = {name: 1 for name in TOOLS if name not in ("gitstatusd", "tmux-fingers")}
+if platform.system() == "Darwin":
+    RECIPES["tmux"] = 2
 LOCK = digest(2, TARGET, TOOLS, PLUGINS, RECIPES)
 
 
@@ -82,10 +84,17 @@ def build(name, archive, prefix, temp):
                          " -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types")
     elif name == "vim":
         args.extend(["--disable-gui", "--without-x", "--disable-nls", "--with-features=huge"])
-    elif platform.system() == "Darwin" and shutil.which("brew"):
-        event = subprocess.check_output(["brew", "--prefix", "libevent"], text=True).strip()
-        env["CPPFLAGS"] = f"-I{event}/include " + env.get("CPPFLAGS", "")
-        env["LDFLAGS"] = f"-L{event}/lib " + env.get("LDFLAGS", "")
+    elif name == "tmux" and platform.system() == "Darwin":
+        if shutil.which("brew"):
+            brew = subprocess.check_output(["brew", "--prefix"], text=True).strip()
+            paths = [f"{brew}/opt/{lib}/lib/pkgconfig" for lib in ("libevent", "utf8proc")]
+            if env.get("PKG_CONFIG_PATH"):
+                paths.append(env["PKG_CONFIG_PATH"])
+            env["PKG_CONFIG_PATH"] = os.pathsep.join(paths)
+        # tmux 3.5a requires an explicit choice on macOS. Prefer utf8proc for
+        # Unicode widths and allow the system wcwidth on older installations.
+        proc = subprocess.run(["pkg-config", "--exists", "libutf8proc"], env=env)
+        args.append("--enable-utf8proc" if proc.returncode == 0 else "--disable-utf8proc")
     print(f"Building {name} {TOOLS[name]['version']} ...", flush=True)
     for cmd in (args, ["make", "-j4"], ["make", "install"]):
         process = subprocess.run(cmd, cwd=source, env=env, stdout=subprocess.PIPE,
@@ -214,7 +223,10 @@ def check_versions(prefix):
             if f"Vi IMproved {major} " not in output or f"Included patches: 1-{patch}\n" not in output:
                 raise ValueError(f"Expected Vim {spec['version']}")
             continue
-        output = subprocess.check_output([binary, flag], text=True).splitlines()[0]
+        # Ranger initialises curses even for --version. CI and other headless
+        # callers can have no TERM or a terminal unknown to this host.
+        env = dict(os.environ, TERM="xterm") if name == "ranger" else None
+        output = subprocess.check_output([binary, flag], text=True, env=env).splitlines()[0]
         if not re.search(r"(?<![0-9.])" + re.escape(spec["version"]) + r"(?![0-9a-z.])", output):
             raise ValueError(f"Expected {name} {spec['version']}, found {output}")
 

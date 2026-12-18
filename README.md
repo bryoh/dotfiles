@@ -20,7 +20,7 @@ Use a home directory on the host filesystem. The first install needs network acc
 
 | Host | Install missing prerequisites |
 | --- | --- |
-| macOS | Install the Xcode command line tools and run `brew install python stow libevent pkg-config bash` |
+| macOS | Install the Xcode command line tools and run `brew install python stow libevent utf8proc pkg-config bash` |
 | Debian or Ubuntu, including WSL | `sudo apt-get install build-essential bison pkg-config libevent-dev libncurses-dev ca-certificates curl git python3 stow tar xz-utils zsh` |
 | Manjaro | `sudo pacman -S --needed base-devel libevent ncurses curl git python stow tar xz zsh xclip` |
 
