@@ -1,0 +1,66 @@
+# Short formats leave room for i3's keyboard hints.
+[theme]
+theme = "native"
+[theme.overrides]
+warning_fg = "#ffcf80"
+critical_fg = "#ff9494"
+
+[[block]]
+block = "focused_window"
+format = { full = " $title.str(max_w:32) |", short = " $title.str(max_w:12) |" }
+
+[[block]]
+block = "music"
+format = { full = "   $combo.str(max_w:32) |", short = "  $title.str(max_w:12) |" }
+[[block.click]]
+button = "left"
+action = "prev"
+[[block.click]]
+button = "middle"
+action = "play_pause"
+[[block.click]]
+button = "right"
+action = "next"
+
+[[block]]
+block = "disk_space"
+path = "/"
+interval = 30
+info_type = "available"
+alert_unit = "GB"
+warning = 10.0
+alert = 5.0
+format = " $available.eng(w:2) free "
+
+[[block]]
+block = "memory"
+format = " RAM  $mem_used_percents.eng(w:2) "
+
+[[block]]
+block = "keyboard_layout"
+driver = "setxkbmap"
+interval = 10
+format = " <span text_transform='uppercase'>$layout</span> "
+
+# Click the clock for the ISO date and seconds.
+[[block]]
+block = "custom"
+cycle = ["date '+%a %d %b   %H:%M'", "date '+%F   %T'"]
+interval = 1
+format = " <b>$text</b> "
+
+# Click, scroll to choose, click to confirm. Right-click to cancel.
+[[block]]
+block = "menu"
+text = "      "
+[[block.items]]
+display = " Lock "
+cmd = "i3lock --color=222d31"
+[[block.items]]
+display = " Restart "
+cmd = "systemctl reboot"
+confirm_msg = " Confirm restart? "
+[[block.items]]
+display = " Shut down "
+cmd = "systemctl poweroff"
+confirm_msg = " Confirm shutdown? "

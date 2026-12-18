@@ -1,9 +1,9 @@
 return {
   "nvim-telescope/telescope.nvim",
-  branch = "0.1.x",
+  cmd = "Telescope",
   dependencies = {
     "nvim-lua/plenary.nvim",
-    { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
+    "folke/trouble.nvim",
     "nvim-tree/nvim-web-devicons",
     "folke/todo-comments.nvim",
   },
@@ -36,7 +36,7 @@ return {
       },
     })
 
-    telescope.load_extension("fzf")
+    -- Telescope uses the portable Lua sorter.
 
     -- set keymaps
     -- local keymap = vim.keymap -- for conciseness

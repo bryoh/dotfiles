@@ -22,6 +22,7 @@ return {
   ---@module 'blink.cmp'
   ---@type blink.cmp.Config
   opts = {
+    fuzzy = { implementation = "lua", prebuilt_binaries = { download = false } },
     snippets = {
       expand = function(snippet, _)
         return LazyVim.cmp.expand(snippet)
@@ -139,6 +140,7 @@ return {
       end
     end
 
+    opts.fuzzy.implementation = "lua"
     require("blink.cmp").setup(opts)
   end,
 }

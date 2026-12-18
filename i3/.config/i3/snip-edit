@@ -1,0 +1,18 @@
+#!/bin/sh
+# Run a background instance at login so copied images survive closing the editor.
+prefix="$HOME/.local/opt/flameshot"
+if command -v flameshot >/dev/null 2>&1; then
+    tool=flameshot
+elif [ -x "$prefix/bin/flameshot" ]; then
+    export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    tool="$prefix/bin/flameshot"
+else
+    # Without Flameshot, offer the region/save dialog only on explicit capture.
+    [ "$1" = --daemon ] && exit 0
+    exec xfce4-screenshooter --region
+fi
+
+if [ "$1" = --daemon ]; then
+    exec "$tool"
+fi
+exec "$tool" gui

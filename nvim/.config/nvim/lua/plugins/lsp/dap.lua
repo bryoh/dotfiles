@@ -1,15 +1,16 @@
 return {
   {
     "mfussenegger/nvim-dap",
+    event = "VeryLazy",
     dependencies = {
-      "leoluz/nvim-dap-go",
+      "leoluz/nvim-dap-go", "mfussenegger/nvim-dap-python",
     },
     config = function()
       -- DAP setup for debugging
       local dap = require("dap")
 
       -- Python DAP (debugpy)
-      require("dap-python").setup("~/miniconda3/envs/idebugpy/bin/ipython", {
+      require("dap-python").setup(vim.env.DEBUGPY_PYTHON or "python3", {
         include_configs = true,
       })
       dap.defaults.python = {
@@ -17,7 +18,13 @@ return {
       }
 
       -- Go DAP (delve)
-      require("dap-go").setup()
+      if vim.fn.executable("dlv") == 1 then require("dap-go").setup() end
+      if vim.fn.executable("lldb-dap") == 1 then
+        dap.adapters.lldb = { type = "executable", command = "lldb-dap", name = "lldb" }
+        dap.configurations.cpp = {{ name = "Launch with LLDB", type = "lldb", request = "launch",
+          program = function() return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file") end,
+          cwd = vim.fn.getcwd(), stopOnEntry = false }}
+      end
 
       -- Keymaps
       local get_args = function()
@@ -200,7 +207,7 @@ return {
       module = "behave",
       args = function()
         local feature_file = vim.fn.expand("%")
-        if not feature_file:match("*.feature$") then
+        if not feature_file:match("%.feature$") then
           feature_file = vim.fn.input("Path to feature file: ", "", "file")
         end
         return { feature_file }
@@ -217,6 +224,7 @@ return {
   },
   {
     "rcarriga/nvim-dap-ui",
+    event = "VeryLazy",
     dependencies = { "mfussenegger/nvim-dap", "nvim-lua/plenary.nvim", "nvim-neotest/nvim-nio" },
     config = function()
       require("dapui").setup({
@@ -289,90 +297,14 @@ return {
     "nvim-neotest/nvim-nio",
   },
   {
-    "jay-babu/mason-nvim-dap.nvim",
-    dependencies = { "mason-org/mason.nvim", "mfussenegger/nvim-dap" },
-    config = function()
-      require("mason-nvim-dap").setup({
-        ensure_installed = {
-          "python",
-          "cpp",
-          "cppdbg",
-          "lldb",
-          "bash",
-          "codelldb",
-          "chrome",
-          "coreclr",
-          "firefox",
-          "java",
-          "js",
-          "kotlin",
-          "php",
-          "pwa-chrome",
-          "pwa-msedge",
-          "pwa-node",
-          "pwa-firefox",
-          "ruby",
-          "rust",
-          "swift",
-          "typescript",
-          "delve",
-        },
-        automatic_installation = true,
-      })
-      local dap = require("dap")
-      dap.adapters.lldb = {
-        type = "executable",
-        command = "/usr/bin/lldb-vscode-10",
-        name = "lldb",
-      }
-      -- cppdbg Adapter
-      dap.adapters.cppdbg = {
-        id = "cppdbg",
-        type = "executable",
-        command = vim.fn.stdpath("data") .. "/mason/bin/OpenDebugAD7", -- Ensure this path is correct
-      }
-      dap.adapters.codelldb = {
-        type = "server",
-        port = "${port}",
-        executable = {
-          command = vim.fn.stdpath("data") .. "/mason/bin/codelldb",
-          args = { "--port", "${port}" },
-        },
-      }
-      dap.configurations.cpp = {
-        {
-          name = "Launch with vscode lldb-vscode-10",
-          type = "lldb",
-          request = "launch",
-          program = function()
-            return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
-          end,
-          cwd = "${workspaceFolder}",
-          stopOnEntry = false,
-          args = {},
-        },
-      }
-      table.insert(dap.configurations.cpp, {
-        name = "Launch file (codelldb)",
-        type = "codelldb",
-        request = "launch",
-        program = function()
-          return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
-        end,
-        cwd = "${workspaceFolder}",
-        stopOnEntry = false,
-      })
-    end,
-  },
-  {
     "linux-cultist/venv-selector.nvim",
     dependencies = { "neovim/nvim-lspconfig", "nvim-telescope/telescope.nvim", "mfussenegger/nvim-dap-python" },
-    opts = { stay_on_this_version = true },
-    event = "VeryLazy",
+    opts = {},
+    cmd = "VenvSelect",
     keys = {
       { "<localleader>v", "", desc = "+eVironment", mode = { "n", "v" } },
       { "<localleader>vs", "<cmd>VenvSelect<cr>" },
-      { "<localleader>vc", "<cmd>VenvSelectCached<cr>" },
+      { "<localleader>vc", "<cmd>VenvSelect<cr>" },
     },
   },
 }

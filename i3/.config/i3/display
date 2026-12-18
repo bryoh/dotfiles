@@ -1,0 +1,30 @@
+#!/bin/sh
+# Select a mode already available to Xorg, adding extra timings if needed.
+set -eu
+out=Virtual-1
+modes=$(xrandr --query)
+printf '%s\n' "$modes" | grep -q "^$out connected" || exit 0
+add_mode() {
+    mode=$1
+    if ! printf '%s\n' "$modes" | grep -q "^[[:space:]]*$mode[[:space:]]"; then
+        xrandr --newmode "$@" 2>/dev/null || :
+        xrandr --addmode "$out" "$mode" 2>/dev/null || :
+    fi
+}
+add_mode 3840x2160 594.00 3840 4016 4104 4400 2160 2168 2178 2250 +hsync +vsync
+add_mode 2560x1440 241.50 2560 2608 2640 2720 1440 1443 1448 1481 +hsync -vsync
+add_mode 1680x1050 146.25 1680 1784 1960 2240 1050 1053 1059 1089 -hsync +vsync
+add_mode 1920x1200 154.00 1920 1968 2000 2080 1200 1203 1209 1235 +hsync -vsync
+select_mode() {
+    xrandr --output "$out" --mode "$1" --primary --dpi "$2" || return 1
+    printf 'Xft.dpi: %s\n' "$2" | xrdb -merge
+}
+case "$1" in
+    auto) select_mode 1680x1050 96 || select_mode 1920x1200 96 || select_mode 1920x1080 96 ;;
+    3) select_mode 1680x1050 96 ;;
+    5) select_mode 1920x1200 96 ;;
+    4) select_mode 3840x2160 144 ;;
+    2) select_mode 2560x1440 120 ;;
+    1) select_mode 1920x1080 96 ;;
+    *) exit 2 ;;
+esac

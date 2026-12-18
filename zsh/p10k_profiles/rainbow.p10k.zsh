@@ -118,7 +118,7 @@
   )
 
   # Defines character set used by powerlevel10k. It's best to let `p10k configure` set it for you.
-  typeset -g POWERLEVEL9K_MODE=rainbow
+  typeset -g POWERLEVEL9K_MODE=nerdfont-v3
   # When set to `moderate`, some icons will have an extra space after them. This is meant to avoid
   # icon overlap when using non-monospace fonts. When set to `none`, spaces are not added.
   typeset -g POWERLEVEL9K_ICON_PADDING=none
@@ -1718,3 +1718,12 @@ typeset -g POWERLEVEL9K_CONFIG_FILE=${${(%):-%x}:a}
 
 (( ${#p10k_config_opts} )) && setopt ${p10k_config_opts[@]}
 'builtin' 'unset' 'p10k_config_opts'
+
+# Manjaro rainbow colors. The icon mode stays on Nerd Font v3.
+typeset -g POWERLEVEL9K_OS_ICON_BACKGROUND=7 POWERLEVEL9K_OS_ICON_FOREGROUND=232
+typeset -g POWERLEVEL9K_DIR_BACKGROUND=4 POWERLEVEL9K_DIR_FOREGROUND=254
+typeset -g POWERLEVEL9K_DIR_SHORTENED_FOREGROUND=250 POWERLEVEL9K_DIR_ANCHOR_FOREGROUND=255
+typeset -g POWERLEVEL9K_TIME_BACKGROUND=7 POWERLEVEL9K_TIME_FOREGROUND=232
+typeset -g POWERLEVEL9K_LEFT_SEGMENT_SEPARATOR='\uE0B0' POWERLEVEL9K_RIGHT_SEGMENT_SEPARATOR='\uE0B2'
+typeset -g POWERLEVEL9K_LEFT_PROMPT_LAST_SEGMENT_END_SYMBOL='\uE0B0'
+typeset -g POWERLEVEL9K_RIGHT_PROMPT_FIRST_SEGMENT_START_SYMBOL='\uE0B2'

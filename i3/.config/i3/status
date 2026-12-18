@@ -1,0 +1,7 @@
+#!/bin/sh
+# Use distro or user-installed i3status-rust, with i3status for a fresh install.
+PATH="$PATH:$HOME/.local/bin"
+if command -v i3status-rs >/dev/null 2>&1; then
+    exec i3status-rs "$HOME/.config/i3/status.toml"
+fi
+exec i3status -c "$HOME/.config/i3/i3status.conf"

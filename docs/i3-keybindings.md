@@ -1,0 +1,184 @@
+# i3 keybindings
+
+Press **Alt+/** or **Super+/**, release both keys, then follow the hints in i3bar. For example, `Alt+/` → `T` → `U` opens URxvt with tmux. **Esc** leaves any menu. **Backspace** goes up one level.
+
+- `+` means hold the keys together. `→` means release the previous keys before continuing.
+- **Super** is the Windows key. Letters are lowercase unless the shortcut says **Shift**.
+- **After Alt+/** shows the remaining keys. The same sequences work after `Super+/`.
+- **Alt+F1** opens the shorter terminal guide. Use `/` to search, `n` for the next match and `Q` to close it.
+
+## Guided menu
+
+| After Alt+/ | Opens | What you can do |
+| --- | --- | --- |
+| `A` | [Apps](#apps-and-terminals) | Start a program or find a window |
+| `T` | [Tmux](#apps-and-terminals) | Choose a terminal for the shared session |
+| `C` | [Clipboard and snipping](#clipboard-and-snipping) | Search history, copy a region or annotate a screenshot |
+| `W` | [Window](#windows-and-scratchpad) | Float, pin, maximise or stash a window |
+| `L` | [Layout](#layouts) | Split, stack or tab containers |
+| `R` | [Resize](#resize) | Adjust width and height repeatedly |
+| `G` | [Gaps](#gaps) | Change inner or outer spacing |
+| `X` | [Display](#display) | Choose a resolution for this login |
+| `S` | [Session](#session) | Lock, log out, restart or shut down |
+| `F1` | [Shortcut guide](../i3/.config/i3/keys.txt) | Open the searchable terminal guide |
+| `Esc` | Default mode | Cancel |
+
+## Apps and terminals
+
+| Direct shortcut | After Alt+/ | Action |
+| --- | --- | --- |
+| `Alt+Enter`, `Super+Enter` | `A → T` | Open XFCE Terminal |
+| `Alt+Shift+U` | — | Open URxvt |
+| `Alt+G` | `T → X`, `A → G` | Open XFCE Terminal with tmux |
+| — | `T → U` | Open URxvt with tmux |
+| `Alt+Shift+Enter`, `Super+Shift+Enter`, `Alt+F3` | `A → F` | Open Thunar |
+| `Alt+Shift+F3` | `A → R` | Open Ranger in XFCE Terminal |
+| `Alt+F2` | `A → B` | Open Firefox |
+| `Alt+D`, `Super+D` | `A → D` | Run a command with Rofi |
+| `Alt+Z` | `A → Z` | Search installed apps with Rofi |
+| `Alt+Shift+D` | `A → W` | Switch windows with Rofi |
+| `Alt+F1`, `Super+F1`, `Alt+Ctrl+Shift+H` | `F1` | Open the shortcut guide |
+
+Both tmux launchers attach to the session named `main`, creating it if needed.
+
+## Clipboard and snipping
+
+| Direct shortcut | After Alt+/ | Action |
+| --- | --- | --- |
+| `Alt+V` | `C → H` | Search Clipman history. Press Enter to copy the selected item |
+| — | `C → S` | Open Clipman settings |
+| `Alt+P`, `Super+Shift+S` | `C → P` | Drag to copy a region directly to the clipboard |
+| `Alt+Shift+P` | `C → E` | Select and annotate a region in Flameshot |
+| — | `C → W` | Copy the active window |
+| — | `C → F` | Copy the full screen |
+| `Print` | — | Capture the full screen with XFCE Screenshooter |
+| `Alt+Print` | — | Capture the active window with options |
+| `Alt+Shift+Print` | — | Select a region with options |
+
+Release the shortcut before dragging. In Flameshot, use `Ctrl+C` to copy, `Ctrl+S` to save or `Esc` to cancel. Paste with `Ctrl+V` in an app that accepts images.
+
+## Focus and movement
+
+Use the same directions to focus a neighbouring container or move the current one. Add **Shift** to move.
+
+| Direction | Focus | Move |
+| --- | --- | --- |
+| Left | `Alt+H`, `Alt+Left`, `Super+H` | `Alt+Shift+H`, `Alt+Shift+Left`, `Super+Shift+H` |
+| Down | `Alt+J`, `Alt+Down`, `Super+J` | `Alt+Shift+J`, `Alt+Shift+Down`, `Super+Shift+J` |
+| Up | `Alt+K`, `Alt+Up`, `Super+K` | `Alt+Shift+K`, `Alt+Shift+Up`, `Super+Shift+K` |
+| Right | `Alt+L`, `Alt+Right`, `Super+L` | `Alt+Shift+L`, `Alt+Shift+Right`, `Super+Shift+L` |
+
+## Workspaces
+
+**Alt+Shift+number follows the window. Super+Shift+number stays behind.** Each range means press one digit. For workspace 10 use `Super+0`. `Alt+0` opens the session menu.
+
+| Direct shortcut | Action |
+| --- | --- |
+| `Alt+1–9`, `Super+1–9` | Switch to workspace 1 through 9 |
+| `Super+0` | Switch to workspace 10 |
+| `Alt+Ctrl+1–9`, `Super+Shift+1–9` | Send the window to workspace 1 through 9 without following |
+| `Super+Shift+0` | Send the window to workspace 10 without following |
+| `Alt+Shift+1–9` | Move the window to workspace 1 through 9 and follow it |
+| `Alt+B` | Switch back to the last workspace |
+| `Alt+Shift+B` | Take the window back to the last workspace and follow it |
+| `Alt+Ctrl+Left` | Switch to the previous workspace in order |
+| `Alt+Ctrl+Right` | Switch to the next workspace in order |
+
+Selecting the current workspace again returns to the last one. Automatic back-and-forth is enabled.
+
+## Windows and scratchpad
+
+| Direct shortcut | After Alt+/ | Action |
+| --- | --- | --- |
+| `Alt+F`, `Super+F` | `W → F` | Toggle fullscreen |
+| `Alt+Shift+Space`, `Super+Shift+Space` | `W → Space` | Toggle floating |
+| `Alt+Space`, `Super+Space` | — | Switch focus between tiled and floating windows |
+| `Alt+A`, `Super+A` | `W → P` | Focus the parent container |
+| `Alt+Shift+S` | `W → S` | Toggle a floating window’s visibility across workspaces |
+| `Alt+Shift+Minus` | `W → M` | Send the focused window to the scratchpad |
+| `Alt+Minus` | `W → Minus` | Show or hide a scratchpad window |
+| `Alt+U` | — | Remove the border |
+| `Alt+Y` | — | Use a 1 px border |
+| `Alt+N` | — | Restore the normal title bar and border |
+| `Alt+Shift+Q`, `Super+Shift+Q` | — | Close the focused window |
+| `Alt+Shift+X` | — | Start xkill, then click a client to force it to quit. Unsaved work can be lost |
+
+For floating windows, hold `Alt` and drag with the left mouse button to move or the right mouse button to resize.
+
+## Layouts
+
+| Direct shortcut | After Alt+/ | Action |
+| --- | --- | --- |
+| `Alt+Ctrl+H`, `Super+B` | `L → H` | Split horizontally for side-by-side windows |
+| `Alt+Ctrl+V`, `Super+V` | `L → V` | Split vertically for windows above and below |
+| `Alt+Q` | `L → Q` | Flip the split direction |
+| `Alt+S`, `Super+S` | `L → S` | Stack windows |
+| `Alt+W`, `Super+W` | `L → W` | Use tabs |
+| `Alt+E`, `Super+E` | `L → E` | Toggle split layout |
+
+## Resize
+
+Enter with `Alt+R`, `Super+R` or `Alt+/ → R`. Repeat a key to keep resizing. Each step is 10 pixels for floating windows or 10 percentage points for tiled containers.
+
+| Key in resize mode | Action |
+| --- | --- |
+| `H`, `Left` | Narrower |
+| `J`, `Down` | Taller |
+| `K`, `Up` | Shorter |
+| `L`, `Right` | Wider |
+| `Enter`, `Esc` | Finish and keep the new size |
+| `Backspace` | Return to the guided menu |
+
+## Gaps
+
+Enter with `Alt+Shift+G` or `Alt+/ → G`. Press `I` for inner gaps between windows or `O` for outer gaps at the screen edges. Both submenus use the same keys.
+
+| Current workspace | All workspaces | Action |
+| --- | --- | --- |
+| `Plus` | `Shift+Plus` | Increase the gap by 15 px |
+| `Minus` | `Shift+Minus` | Decrease the gap by 15 px |
+| `0` | `Shift+0` | Set the gap to zero |
+
+At any gap level, `Enter` or `Esc` finishes. `Backspace` goes up one level, from inner or outer gaps to the gap selector, then to the guided menu.
+
+## Display
+
+Enter with `Alt+X`, `Super+X`, `Ctrl+Alt+X` or `Alt+/ → X`. Select a number to apply the resolution and exit the menu.
+
+| Key | Resolution | DPI |
+| --- | --- | --- |
+| `1` | 1920 × 1080 | 96 |
+| `2` | 2560 × 1440 | 120 |
+| `3` | 1680 × 1050 (login default) | 96 |
+| `4` | 3840 × 2160 (4K) | 144 |
+| `5` | 1920 × 1200 | 96 |
+
+Use `Esc` to cancel or `Backspace` for the guided menu. Some apps need reopening to pick up the new text size.
+
+## Desktop and i3
+
+| Direct shortcut | Action |
+| --- | --- |
+| `Alt+M` | Switch i3bar between docked and auto-hide. Hold Alt to reveal it |
+| `Alt+Shift+W` | Pick a random wallpaper from `~/Pictures` and update the colour palette |
+| `Alt+Ctrl+T` | Start the Picom compositor |
+| `Alt+T` | Stop Picom |
+| `Alt+Shift+C`, `Super+Shift+C` | Reload the i3 configuration |
+| `Alt+Shift+R`, `Super+Shift+R` | Restart i3 in place, keeping applications open |
+
+## Session
+
+Enter with `Alt+0` or `Alt+/ → S`. Locking is immediate. Logging out, rebooting and shutting down require confirmation.
+
+| Key in session mode | Direct shortcut | Action |
+| --- | --- | --- |
+| `L` | `Alt+Esc`, `Super+Esc` | Lock the screen |
+| `E` | `Alt+Shift+E`, `Super+Shift+E` | Log out of i3 |
+| `R` | — | Reboot Manjaro |
+| `Shift+S` | — | Shut down Manjaro |
+| `Enter`, `Esc` | — | Cancel |
+| `Backspace` | — | Return to the guided menu |
+
+## Configuration files
+
+[Main config](../i3/.config/i3/config) · [Direct shortcuts](../i3/.config/i3/bindings.conf) · [Workspaces](../i3/.config/i3/workspaces.conf) · [Guided menus](../i3/.config/i3/modes.conf) · [Display presets](../i3/.config/i3/display) · [i3bar](../i3/.config/i3/bar.conf)

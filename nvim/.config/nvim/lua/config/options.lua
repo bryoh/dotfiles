@@ -12,7 +12,7 @@ vim.g.maplocalleader = [[\]]
 -- vim.g.codeium_chat_in_editor = true
 
 -- OSC 52 clipboard support (SSH + Tmux compatible)
-if vim.env.SSH_TTY or vim.env.SSH_CONNECTION or vim.env.TMUX then
+if vim.env.SSH_TTY or vim.env.SSH_CONNECTION or (vim.env.TMUX and not vim.env.DISPLAY) then
   vim.opt.clipboard = "unnamedplus"
 
   local function copy(lines, _)

@@ -1,0 +1,31 @@
+configuration {
+    modi: "run,drun,window";
+    font: "SFNS Display 10";
+    show-icons: true;
+    matching: "fuzzy";
+    display-drun: "Apps";
+    display-run: "Run";
+    display-window: "Windows";
+    terminal: "xfce4-terminal";
+    sidebar-mode: true;
+}
+@theme "default"
+* {
+    bg:  #222d31;
+    fg:  #d8d8d8;
+    sel: #1abb9b;
+    selected-normal-background: @sel;
+    selected-normal-foreground: @bg;
+    normal-background: @bg;
+    normal-foreground: @fg;
+    alternate-normal-background: @bg;
+    alternate-normal-foreground: @fg;
+    background: @bg;
+    foreground: @fg;
+    border-color: @sel;
+    separatorcolor: @sel;
+}
+window { width: 65%; padding: 20px; border: 2px; }
+listview { lines: 14; spacing: 3px; }
+element { padding: 6px; }
+inputbar { padding: 8px; }

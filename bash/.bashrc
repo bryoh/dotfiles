@@ -103,11 +103,6 @@ if [ -f ~/.bash_aliases ]; then
     . ~/.bash_aliases
 fi
 
-# Powerline status stuff
-if [ -f /usr/local/lib/python2.7/site-packages/powerline/bindings/bash/powerline.sh ]; then
-	source /usr/local/lib/python2.7/site-packages/powerline/bindings/bash/powerline.sh
-fi
-
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
 # sources /etc/bash.bashrc).
@@ -119,4 +114,10 @@ if ! shopt -oq posix; then
   fi
 fi
 
-[ -f ~/.fzf.bash ] && source ~/.fzf.bash
+
+if [[ -r /usr/share/fzf/key-bindings.bash ]]; then
+  [[ ! -r /usr/share/fzf/completion.bash ]] || source /usr/share/fzf/completion.bash
+  source /usr/share/fzf/key-bindings.bash
+elif command -v fzf >/dev/null; then
+  source <(fzf --bash)
+fi

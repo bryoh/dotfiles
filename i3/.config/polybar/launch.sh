@@ -1,10 +1,4 @@
-#/usr/bin/env sh
-
-killall -q polybar
-
-while pgrep u $UID -x polybar >/dev/null; do sleep 1; done 
-
-polybar bar1 # &
-#polybar bar2 &
-
-echo "I got bars"
+#!/bin/sh
+set -eu
+mkdir -p "$HOME/.cache"
+exec polybar -c "$HOME/.config/polybar/config.ini" bar1 >"$HOME/.cache/polybar.log" 2>&1

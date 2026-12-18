@@ -1,58 +1,23 @@
 return {
   "neovim/nvim-lspconfig",
   event = { "BufReadPre", "BufNewFile" },
-  dependencies = {
-    "mason-org/mason.nvim", -- Mason for managing LSP servers
-    "mason-org/mason-lspconfig.nvim", -- Mason LSP config
-    -- "hrsh7th/cmp-nvim-lsp", -- Autocompletion plugin
-    { "antosha417/nvim-lsp-file-operations", config = true },
-    -- { "folke/neodev.nvim", opts = {} },
-    { "nvim-telescope/telescope.nvim", config = true }, -- Integrate with your Telescope setup
-    { "saghen/blink.cmp" },
-  },
+  dependencies = { "saghen/blink.cmp" },
   config = function()
-    -- Set up mason-lspconfig
-    require("mason-lspconfig").setup({
-      ensure_installed = {
-        "pyright",
-        "jdtls",
-        "rust_analyzer",
-        "html",
-        "cssls",
-        "tailwindcss",
-        "svelte",
-        "lua_ls",
-        "graphql",
-        "emmet_ls",
-        "prismals",
-        "phpactor",
-        "bashls",
-        "dockerls",
-        "yamlls",
-        "jsonls",
-        "vuels",
-        "cmake",
-        "gopls",
-      },
-      automatic_installation = true,
-    })
-
-    -- import lspconfig plugin
-    local lspconfig = require("lspconfig")
-
-    -- import cmp-nvim-lsp plugin
     local capabilities = require("blink.cmp").get_lsp_capabilities()
-
-    -- Import Telescope and actions
-    local actions = require("telescope.actions")
-
+    local function setup_lsp(name, opts)
+      local defaults = vim.lsp.config[name]
+      local cmd = opts and opts.cmd or (defaults and defaults.cmd)
+      if type(cmd) ~= "table" or vim.fn.executable(cmd[1]) ~= 1 then return end
+      vim.lsp.config(name, vim.tbl_deep_extend("force", {capabilities = capabilities}, opts or {}))
+      vim.lsp.enable(name)
+    end
     -- Key mappings for LSP-related actions, integrated with Telescope and additional keybindings
     local on_attach = function(client, bufnr)
       local opts = { noremap = true, silent = true, buffer = bufnr }
 
       -- Enable inlay hints if the LSP supports it
-      if client.server_capabilities.inlayHints and vim.lsp.buf.inlay_hint then
-        vim.lsp.buf.inlay_hint(bufnr, true)
+      if client.server_capabilities.inlayHintProvider then
+        vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
       end
       -- LSP navigation with Telescope
       vim.keymap.set("n", "gd", "<cmd>Telescope lsp_definitions<CR>", opts) -- Go to definition
@@ -87,8 +52,13 @@ return {
       vim.keymap.set("n", "<leader>ds", "<cmd>Telescope diagnostics<CR>", opts)
     end
 
+    vim.api.nvim_create_autocmd("LspAttach", { callback = function(ev)
+      local client = vim.lsp.get_client_by_id(ev.data.client_id)
+      if client then on_attach(client, ev.buf) end
+    end })
+
     -- Set up clangd for C++ development
-    lspconfig.clangd.setup({
+    setup_lsp("clangd", {
       cmd = {
         "clangd",
         "--background-index",
@@ -97,15 +67,13 @@ return {
         "--header-insertion=iwyu",
         "--suggest-missing-includes",
         "--query-driver=/usr/bin/g++",
-        "--inlay-hints=true",
       },
-      on_attach = on_attach,
       capabilities = capabilities,
       filetypes = { "c", "cpp", "objc", "objcpp" },
     })
 
     -- Set up rust_analyzer for Rust development with inlay hints
-    lspconfig.rust_analyzer.setup({
+    setup_lsp("rust_analyzer", {
       settings = {
         ["rust-analyzer"] = {
           cargo = {
@@ -124,23 +92,13 @@ return {
           },
         },
       },
-      on_attach = on_attach,
       capabilities = capabilities,
     })
 
     -- Setup CMake for C++ projects
-    lspconfig.cmake.setup({
+    setup_lsp("cmake", {
       capabilities = capabilities,
-      on_attach = on_attach,
     })
-
-    -- Setup other LSP servers
-    local function setup_lsp(server_name, config)
-      config = config or {}
-      config.capabilities = capabilities
-      config.on_attach = on_attach
-      lspconfig[server_name].setup(config)
-    end
 
     setup_lsp("pyright")
     setup_lsp("gopls")

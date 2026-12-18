@@ -1,7 +1,8 @@
 return {
-  {'f-person/git-blame.nvim'},
+
   {
     'tpope/vim-fugitive',
+    cmd = { 'G', 'Git', 'Gdiffsplit', 'Gvdiffsplit' },
     event = 'BufRead',
     config = function()
     end

@@ -1,0 +1,34 @@
+#!/usr/bin/python3
+"""Relink this Manjaro setup using GNU Stow with a positive list of files only."""
+import subprocess, json, re
+from pathlib import Path
+repo = Path(__file__).resolve().parent
+manifest = json.loads((repo / "manjaro-stow.json").read_text())
+
+def stow(home):
+    expected = {}
+    for directory, package, target, files in manifest:
+        base = repo / directory
+        dest = home / target
+        allow = set()
+        for name in files:
+            src, link = base / package / name, dest / name
+            if not src.is_file() or src.is_symlink() or not src.resolve().is_relative_to(repo):
+                raise RuntimeError(f"Missing or invalid source {src}")
+            if not link.parent.resolve().is_relative_to(home):
+                raise RuntimeError(f"Unexpected parent {link.parent}")
+            link.parent.mkdir(parents=True, exist_ok=True)
+            expected[link] = src
+            allow.add(name)
+            allow.update(str(p) for p in Path(name).parents if str(p) != ".")
+        pattern = "^(?!(?:" + "|".join(map(re.escape,sorted(allow))) + ")$).*"
+        subprocess.run(["stow","--no-folding","--dir",str(base),"--target",str(dest),
+                        "--ignore="+pattern,"--stow",package],cwd=repo,check=True)
+    for link,src in expected.items():
+        if not link.is_symlink() or link.resolve(strict=True) != src:
+            raise RuntimeError(f"Unexpected link {link}")
+    print(f"GNU Stow verified {len(expected)} links in {home}")
+    return expected
+
+if __name__ == "__main__":
+    stow(Path.home())

@@ -1,6 +1,7 @@
 return {
   "nvim-neo-tree/neo-tree.nvim",
   cmd = "Neotree",
+  dependencies = { "MunifTanjim/nui.nvim", "nvim-lua/plenary.nvim", "nvim-tree/nvim-web-devicons" },
   keys = {
     {
       "<leader>fe",
@@ -47,7 +48,7 @@ return {
         if package.loaded["neo-tree"] then
           return
         else
-          local stats = vim.loop.fs_stat(vim.fn.argv(0))
+          local stats = vim.fn.argc() > 0 and vim.uv.fs_stat(vim.fn.argv(0))
           if stats and stats.type == "directory" then
             require("neo-tree")
           end
@@ -95,8 +96,7 @@ return {
           function(state)
             local node = state.tree:get_node()
             local path = node:get_id()
-            vim.cmd("lcd " .. path)
-            vim.cmd("cd " .. path)
+            vim.cmd.lcd(vim.fn.isdirectory(path) == 1 and path or vim.fs.dirname(path))
             -- require("neo-tree").refresh()
           end,
           desc = "Change Directory",

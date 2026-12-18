@@ -1,0 +1,64 @@
+Manjaro i3    •    / search    n next match    q close
+
+Alt+/ or Super+/    Release the keys, then follow the hints in i3bar.
+  A Apps     T Tmux       C Clip/Snip  W Window     L Layout
+  R Resize   G Gaps       X Display    S Session    F1 This guide
+  Backspace goes up one level. Esc closes the menu.
+  Try A then B for Firefox, or L then W for tabs.
+  Resize and gaps stay open until Enter or Esc.
+
+Terminals with tmux    Alt+/ then T
+  X  XFCE Terminal (Alt+G)   U  URxvt
+  Both join the same main session, creating it if needed.
+
+Clipboard and snipping    Alt+/ then C
+  H  History (Alt+V)         Type to search, Enter to copy, then paste
+  S  Settings                Configure Clipman history
+  P  Snip (Alt+P or Super+Shift+S)    Drag to copy a region. Esc cancels
+  E  Snip + edit (Alt+Shift+P)        Drag, then mark up the selection
+                                      Ctrl+C copies, Ctrl+S saves, Esc cancels
+  W  Copy active window      F  Copy full screen
+  Paste images with Ctrl+V in an app that supports them.
+  Print / Alt+Print / Alt+Shift+Print    Screen / window / region with options
+
+Display    Alt+X, Super+X or Ctrl+Alt+X, then a number for this login
+  1  1920x1080      2  2560x1440      3  1680x1050 (login default)
+  4  3840x2160      5  1920x1200
+  Reopen apps if you need them to refresh their text size.
+
+Direct shortcuts    Hold Alt for each shortcut below.
+  Enter / Shift+Enter        Terminal / file manager
+  G / Shift+U                tmux / URxvt
+  D / Z / Shift+D            Run command / apps / windows
+  F1 / F2 / F3 / Shift+F3    Shortcuts / Firefox / Thunar / Ranger
+
+Windows and workspaces
+  H J K L or arrows          Move focus. Add Shift to move a window
+  1 through 9                Switch workspace
+  Ctrl+1 through 9           Move the window without following
+  Shift+1 through 9          Move the window and follow it
+  B / Shift+B                Previous workspace / take window along
+  Ctrl+Left / Ctrl+Right     Previous / next workspace
+  Q / Ctrl+H / Ctrl+V        Toggle split / horizontal / vertical
+  S / W / E                  Stacked / tabbed / split
+  A / Space / Shift+Space    Parent / toggle focus / float
+  F / Shift+S                Fullscreen / sticky
+  R, then H J K L            Narrower / taller / shorter / wider
+  Minus / Shift+Minus        Show / send to scratchpad
+  U / Y / N                  No border / thin border / normal border
+
+Desktop and session
+  Shift+G, then I or O       Inner or outer gaps. + / - / 0 to adjust or clear
+                             Hold Shift while adjusting for all workspaces
+  M / Shift+W                Toggle i3bar / wallpaper and palette
+  Ctrl+T / T                 Start / stop Picom
+  Shift+Q / Shift+X          Close a window / pick a client to kill
+  Shift+C / Shift+R          Reload / restart i3
+  Esc / 0 / Shift+E          Lock / session menu / confirm logout
+
+i3bar    Click the clock for seconds. Hold Alt to show a hidden bar.
+  Track    Left / middle / right click for previous / play-pause / next
+  Power    Click, scroll to choose, click to select. Right-click cancels.
+
+Super retains the VM shortcuts, including B/V for splits, 0 for
+workspace 10, and Shift+number to move a window without following.

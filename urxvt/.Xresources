@@ -61,7 +61,7 @@ XTerm*disallowedWindowOps: 20,21,SetXProp
 Xcursor.theme: xcursor-breeze-snow
 Xcursor.size:                     0
 
-URxvt.font:                       9x15,xft:TerminessTTFNerdFontMono
+URxvt.font: xft:MesloLGS Nerd Font Mono:size=10
 
 ! alternative font settings with 'terminus':
 ! URxvt.font:      -xos4-terminus-medium-r-normal--16-160-72-72-c-80-iso10646-1

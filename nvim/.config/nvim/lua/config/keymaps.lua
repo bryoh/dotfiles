@@ -12,6 +12,25 @@ map("n", "<localleader>z", function() Snacks.toggle.zoom():toggle() end, { desc 
 map("n", "<localleader>,", function() Snacks.picker.buffers() end, { desc = "Buffers" })
 map("n", "<localleader>ft", function() Snacks.terminal() end, { desc = "Terminal (cwd)" })
 
+-- The Manjaro Snacks snapshot predates the terminal.focus API used by LazyVim.
+if not Snacks.terminal.focus then
+  local function focus_terminal()
+    local current = vim.b.snacks_terminal
+    local term, created = Snacks.terminal.get(nil, { cwd = current and current.cwd or LazyVim.root() })
+    if not term or created then
+      return
+    end
+    if term.buf == vim.api.nvim_get_current_buf() then
+      term:hide()
+    else
+      term:show():focus()
+    end
+  end
+
+  map({ "n", "t" }, "<C-/>", focus_terminal, { desc = "Terminal (Root Dir)" })
+  map({ "n", "t" }, "<C-_>", focus_terminal, { desc = "which_key_ignore" })
+end
+
 --==============================================================================
 -- Git
 --==============================================================================
@@ -70,17 +89,10 @@ map("v", "<localleader>sw", function() require("spectre").open_visual() end, { d
 map("n", "<localleader>sf", function() require("spectre").open_file_search({ select_word = false }) end, { desc = "Search current file" })
 
 -- Add a localleader keymap to remove empty lines with confirmation on the visually selected files
-map("v", "<localleader>r", function() vim.cmd("'<,'>s/^\\s*$\n//gc") end, { desc = "Remove empty lines (selection)" })
+map("v", "<localleader>r", function() vim.cmd("'<,'>s/^\\s*$\\n//gc") end, { desc = "Remove empty lines (selection)" })
 
 --==============================================================================
--- Markdown and Notes
---==============================================================================
-
-map("n", "<localleader>m", "", { desc = "Markdown and Notes" })
-map("n", "<localleader>mp", "<cmd>MarkdownPreview<cr>", { desc = "Start Markdown Preview" })
-map("n", "<localleader>mP", "<cmd>MarkdownPreviewStop<cr>", { desc = "Stop Markdown Preview" })
-
---==============================================================================
+if vim.fn.isdirectory(vim.g.manjaro_vault) == 1 then
 -- Obsidian
 --==============================================================================
 
@@ -97,7 +109,7 @@ map("n", "<localleader>mf", "<cmd>ObsidianFollow<cr>", { desc = "Follow link und
 map("n", "<localleader>mi", "<cmd>e 00\\ Inbox/<cr>", { desc = "Open Obsidian Inbox" })
 
 -- PARA Project Searchers (using Snacks.picker for stability on NVIM dev)
-local vault_path = "/mnt/c/Users/B_Nyamu/OneDrive - Domino Printing Sciences/Documents/vault/work"
+local vault_path = vim.g.manjaro_vault
 map("n", "<localleader>mjc", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/CRA" }) end, { desc = "Search CRA Notes" })
 map("n", "<localleader>mjg", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Galileo" }) end, { desc = "Search Galileo Notes" })
 map("n", "<localleader>mjm", function() Snacks.picker.files({ cwd = vault_path .. "/20 Projects/Metrics" }) end, { desc = "Search Metrics Notes" })
@@ -117,9 +129,15 @@ vim.api.nvim_create_user_command("ObsidianMove", function(opts)
   local current_file = vim.api.nvim_buf_get_name(0)
   local filename = vim.fn.fnamemodify(current_file, ":t")
   local new_path = vault_path .. "/20 Projects/" .. target .. "/" .. filename
-  os.execute("mv '" .. current_file .. "' '" .. new_path .. "'")
-  vim.cmd("bd!")
-  vim.cmd("e " .. new_path)
+
+  if vim.bo.modified or not vim.tbl_contains({ "CRA", "Galileo", "Metrics", "Prompts", "Learning" }, target)
+    or filename == "" or vim.uv.fs_stat(new_path) or not vim.startswith(current_file, vault_path .. "/") then
+    vim.notify("Save the note first and check that the destination is free.", vim.log.levels.WARN)
+    return
+  end
+  local ok, err = vim.uv.fs_rename(current_file, new_path)
+  if not ok then return vim.notify(err, vim.log.levels.ERROR) end
+  vim.api.nvim_buf_set_name(0, new_path)
 end, {
   nargs = 1,
   complete = function() return { "CRA", "Galileo", "Metrics", "Prompts", "Learning" } end
@@ -127,6 +145,7 @@ end, {
 map("n", "<localleader>mv", ":ObsidianMove ", { desc = "Move note to Project" })
 
 --==============================================================================
+end
 -- Code Actions and Diagnostics
 --==============================================================================
 
@@ -152,22 +171,3 @@ map("n", "<localleader>cv", "<cmd>vsplit | Telescope lsp_definitions<CR>", { des
 map("n", "<localleader>ch", "<cmd>split | Telescope lsp_definitions<CR>", { desc = "Definitions in horizontal split" })
 
 --==============================================================================
--- AI (Copilot, ChatGPT)
---==============================================================================
-
-map("n", "<localleader>a", "", { desc = "AI" })
-map("n", "<localleader>ad", "<cmd>Copilot disable<cr>", { desc = "Copilot: disable" })
-map("n", "<localleader>ae", "<cmd>Copilot enable<cr>", { desc = "Copilot: enable" })
-map("n", "<localleader>ai", "<cmd>ChatGPT<CR>", { desc = "ChatGPT" })
-map("n", "<localleader>ace", "<cmd>ChatGPTEditWithInstruction<CR>", { desc = "Edit with instruction" })
-map("n", "<localleader>acg", "<cmd>ChatGPTRun grammar_correction<CR>", { desc = "Grammar Correction" })
-map({ "n", "v" }, "<localleader>act", "<cmd>ChatGPTRun translate<CR>", { desc = "Translate" })
-map({ "n", "v" }, "<localleader>ack", "<cmd>ChatGPTRun keywords<CR>", { desc = "Keywords" })
-map({ "n", "v" }, "<localleader>acd", "<cmd>ChatGPTRun docstring<CR>", { desc = "Docstring" })
-map({ "n", "v" }, "<localleader>aca", "<cmd>ChatGPTRun add_tests<CR>", { desc = "Add Tests" })
-map({ "n", "v" }, "<localleader>aco", "<cmd>ChatGPTRun optimize_code<CR>", { desc = "Optimize Code" })
-map({ "n", "v" }, "<localleader>acs", "<cmd>ChatGPTRun summarize<CR>", { desc = "Summarize" })
-map({ "n", "v" }, "<localleader>acf", "<cmd>ChatGPTRun fix_bugs<CR>", { desc = "Fix Bugs" })
-map({ "n", "v" }, "<localleader>acx", "<cmd>ChatGPTRun explain_code<CR>", { desc = "Explain Code" })
-map({ "n", "v" }, "<localleader>acr", "<cmd>ChatGPTRun roxygen_edit<CR>", { desc = "Roxygen Edit" })
-map({ "n", "v" }, "<localleader>acl", "<cmd>ChatGPTRun code_readability_analysis<CR>", { desc = "Code Readability Analysis" })

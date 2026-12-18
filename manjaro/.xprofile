@@ -1,0 +1,6 @@
+# Hyper-V login default. Alt+X changes the size for the current session.
+if [ -x "$HOME/.config/i3/test-modes-once" ]; then
+    "$HOME/.config/i3/test-modes-once" || :
+fi
+"$HOME/.config/i3/display" auto || :
+"$HOME/.local/bin/wal-set" --restore || :

@@ -1,90 +1,9 @@
 set nocompatible              " be iMproved, required
-filetype off                  " required
 set t_Co=256
 
-" set the runtime path to include Vundle and initialize
-set rtp+=~/.vim/bundle/Vundle.vim
-set rtp+=~/.fzf
-
-call vundle#begin()
-" let Vundle manage Vundle, required
-Plugin 'VundleVim/Vundle.vim'
-Plugin 'jiangmiao/auto-pairs'
-Plugin 'w0rp/ale'
-Plugin 'vim-syntastic/syntastic'
-Plugin 'MarcWeber/vim-addon-mw-utils'
-Plugin 'tomtom/tlib_vim'
-Plugin 'honza/vim-snippets'
-Plugin 'SirVer/ultisnips'
-Plugin 'tpope/vim-fugitive'
-Plugin 'nathanaelkane/vim-indent-guides'
-Plugin 'tpope/vim-cucumber'
-Plugin 'tpope/vim-rhubarb'
-Plugin 'tpope/vim-unimpaired'
-Plugin 'tpope/vim-heroku'
-Plugin 'tpope/vim-dadbod'
-Plugin 'tpope/vim-sensible'
-"Plugin 'rbong/vim-flog'
-Plugin 'gregsexton/gitv'
-"Plugin 'airblade/vim-gitgutter'
-Plugin 'junegunn/gv.vim'
-Plugin 'scrooloose/nerdtree'
-Plugin 'scrooloose/nerdcommenter'
-Plugin 'tmhedberg/SimpylFold'
-"Plugin 'vim-airline/vim-airline'
-Plugin 'pangloss/vim-javascript'
-Plugin 'vimlab/split-term.vim'
-Plugin 'janko-m/vim-test'
-Plugin 'alfredodeza/pytest.vim'
-Plugin 'altercation/solarized'
-Plugin 'dylanaraps/wal.vim'
-Plugin 'yggdroot/indentline'
-Plugin 'ciaranm/inkpot'
-Plugin 'changyuheng/color-scheme-holokai-for-vim'
-Plugin 'morhetz/gruvbox'
-Plugin 'ambv/black'
-Plugin 'baskerville/bubblegum'
-Plugin 'reedes/vim-thematic'
-Plugin 'altercation/vim-colors-solarized'
-Plugin 'lifepillar/vim-solarized8'
-"Plugin 'vim-airline/vim-airline-themes'
-Plugin 'majutsushi/tagbar'
-Plugin 'blindFS/vim-taskwarrior'
-Plugin 'xolox/vim-misc'
-Plugin 'xolox/vim-notes'
-Plugin 'vimwiki/vimwiki'
-Plugin 'mattn/calendar-vim'
-Plugin 'kien/ctrlp.vim'
-"search and replace multiple files 
-Plugin 'junegunn/fzf.vim'
-Plugin 'stsewd/fzf-checkout.vim'
-Plugin 'junegunn/fzf', { 'do': { -> fzf#install() } }
-Plugin 'mileszs/ack.vim' 
-Plugin 'Lokaltog/vim-powerline'
-"Plugin 'ervandew/supertab'
-Plugin 'Valloric/YouCompleteMe'
-Plugin 'plytophogy/vim-virtualenv'
-Plugin 'marijnh/tern_for_vim'
-"Plugin 'skanehira/docker.vim'
-"Plugin 'mzlogin/vim-markdown-toc'
-"You need to have nodejs and yarn
-"Plugin 'iamcco/markdown-preview.nvim', { 'do': 'cd app & yarn install'  }
-" Use release branch (recommend)
-"Plugin 'neoclide/coc.nvim', {'branch': 'release'}
-"Plugin 'neoclide/coc.nvim', {'branch': 'release', 'do': 'yarn install'}
-Plugin 'christoomey/vim-tmux-navigator'
-Plugin 'lotabout/skim.vim'
-Plugin 'lotabout/skim', { 'dir': '~/.skim', 'do': './install'  }
-Plugin 'APZelos/blamer.nvim'
-Plugin 'markonm/traces.vim'
-"Plugin 'puremourning/vimspector'
-"Plugin 'sagi-z/vimspectorpy', { 'do': { -> vimspectorpy#update()  }  }
-Plugin 'zbirenbaum/copilot.lua'
-Plugin 'nvim-lua/plenary.nvim'
-Plugin 'CopilotC-Nvim/CopilotChat.nvim', { 'branch': 'canary' }
-
-"To install from command line: vim +PluginInstall +qall
-call vundle#end()            " required
+" Plugins are native Vim packages under ~/.vim/pack/dotfiles/start.
+" Native package loading happens after vimrc, so add theme runtime now.
+packadd! color-scheme-holokai-for-vim
 filetype plugin indent on    " required
 
 set nu "set number 
@@ -92,7 +11,9 @@ set rnu "I like relative line numbers now"
 set ruler 
 set wildmenu 
 set wildmode=longest:full,full
-set inccommand=split
+if exists("+inccommand")
+  set inccommand=split
+endif
 set cursorline
 
 "Map J and K to move lines around in visual mode
@@ -106,16 +27,48 @@ xnoremap < <gv
 xnoremap > >gv
 " Prevent swapfiles from being detected in version control systems
 "set noswapfile
+for s:dir in ['backup', 'swap', 'undo']
+  call mkdir(expand('~/.vim/' . s:dir), 'p', 0700)
+endfor
 set backupdir=~/.vim/backup//
 set directory=~/.vim/swap//
 set undodir=~/.vim/undo//
 
 " Copy with leader key * from/to vim + from/to system
-set clipboard=unnamedplus
-noremap <Leader>y *+y 
-noremap <Leader>p *+p
-noremap <Leader>Y "+y
-noremap <Leader>P "+p
+if has("clipboard")
+  set clipboard=unnamedplus
+  noremap <Leader>y "+y
+  noremap <Leader>p "+p
+  noremap <Leader>Y "+y
+  noremap <Leader>P "+p
+elseif executable('xclip') && !empty($DISPLAY)
+  function! s:Copy(text) abort
+    call system('xclip -selection clipboard -in', a:text)
+  endfunction
+  function! s:Selection(type) abort
+    let l:save = getreginfo('z')
+    if a:type ==# 'visual'
+      silent normal! gv"zy
+    elseif a:type ==# 'line'
+      silent normal! '[V']"zy
+    else
+      silent normal! `[v`]"zy
+    endif
+    call s:Copy(getreg('z'))
+    call setreg('z', l:save)
+  endfunction
+  function! s:Paste() abort
+    let l:save = getreginfo('z')
+    call setreg('z', system('xclip -selection clipboard -out'))
+    silent normal! "zp
+    call setreg('z', l:save)
+  endfunction
+  nnoremap <silent> <Leader>y :set operatorfunc=<SID>Selection<CR>g@
+  xnoremap <silent> <Leader>y :<C-u>call <SID>Selection('visual')<CR>
+  nnoremap <silent> <Leader>Y :call <SID>Copy(getline('.') . "\n")<CR>
+  nnoremap <silent> <Leader>p :call <SID>Paste()<CR>
+  nnoremap <silent> <Leader>P :call <SID>Paste()<CR>
+endif
 noremap <Leader>b :Buffers<CR>
 nnoremap <Leader>f :Rg<CR>
 
@@ -124,7 +77,7 @@ nnoremap <Leader>f :Rg<CR>
 set splitright
 set previewheight=20
 au BufEnter ?* call PreviewHeightWorkAround()
-func PreviewHeightWorkAround()
+func! PreviewHeightWorkAround()
     if &previewwindow
         exec 'setlocal winheight='.&previewheight
     endif
@@ -154,7 +107,7 @@ nnoremap <silent> <c-l> :TmuxNavigateRight<cr>
 set foldmethod=syntax
 set foldlevelstart=1
 let javaScript_fold=1
-set syntax=javaScript
+" Filetype detection selects the appropriate syntax.
 
 "Code folding with simply fold
 set nofoldenable "disable automatic folding
@@ -175,50 +128,26 @@ let g:solarized_termtrans = 1
 "let g:airline_solarized_bg='dark'
 
 
-colorscheme holokai
+if !empty(globpath(&rtp, "colors/holokai.vim"))
+  colorscheme holokai
+else
+  colorscheme default
+endif
 " ---------------------------------- "
 "  Python Stuff 
 " ---------------------------------- "
 map <F8> oconte=context if 'context' in locals() else None<CR>__import__('ipdb').set_trace() <CR><Esc>
 "
 " ---------------------------------- "
-" Configure YouCompleteMe
-" ---------------------------------- "
-let g:ycm_collect_identifiers_from_tags_files = 1 " Let YCM read tags from
-let g:ycm_python_binary_path = 'python'
-let g:ycm_autoclose_preview_window_after_completion=0
-"let g:ycm_goto_buffer_command = 'split'
+" Use Vim's tag support when a compiled language server is unavailable.
 set completeopt+=preview
-map <F3> :vsplit \| YcmCompleter GoToDefinitionElseDeclaration<CR>
-map <F2> :split \| YcmCompleter GoToDefinitionElseDeclaration<CR>
-map <F4> :YcmCompleter GoToDefinitionElseDeclaration<CR>
-map <leader><F5> :close<CR>
-map <F6> :CopilotChatToggle<CR>
-"  Ctags file
-let g:ycm_use_ultisnips_completer = 1 " Default 1, just ensure
-let g:ycm_seed_identifiers_with_syntax = 1 " Completion for programming
-"  language's keyword
-let g:ycm_complete_in_comments = 1 " Completion in comments
-let g:ycm_complete_in_strings = 1 " Completion in string
-"
-let g:ycm_key_list_select_completion = ['<C-j>', '<Down>']
-let g:ycm_key_list_previous_completion = ['<C-k>', '<Up>']
-"
-
-"to prevent clash with youcompleteme, change snippet trigger
-"imap <C-J> <esc>a<Plug>snipMateNextOrTrigger
-"smap <C-J> <Plug>snipMateNextOrTrigger
-" make YCM compatible with UltiSnips (using supertab)
-"let g:ycm_key_list_select_completion = ['<C-n>', '<Down>']
-"let g:ycm_key_list_previous_completion = ['<C-p>', '<Up>']
-"let g:SuperTabDefaultCompletionType = '<C-n>'
-
- "" better key bindings for UltiSnipsExpandTrigger
-"let g:UltiSnipsExpandTrigger = "<tab>"
-"let g:UltiSnipsJumpForwardTrigger = "<tab>"
- "let g:UltiSnipsJumpBackwardTrigger = "<s-tab>"
- "
-"" ---------------------------------------------- "
+nnoremap <F2> :split<CR><C-]>
+nnoremap <F3> :vsplit<CR><C-]>
+nnoremap <F4> <C-]>
+nnoremap <leader><F5> :close<CR>
+if executable('rg')
+  let g:ackprg = 'rg --vimgrep --smart-case'
+endif
 " Configure  Syntax hightlighting, look and feel
 " ---------------------------------------------- "
 "tab to 4 spaces rules 
@@ -256,11 +185,11 @@ au BufNewFile,BufRead *.py
 "let g:black_skip_string_normalization=1
 
 "Test mappings
-nmap <silent> t<C-n> :TestNearest<CR> " t Ctrl+n
-nmap <silent> t<C-f> :TestFile<CR>    " t Ctrl+f
-nmap <silent> t<C-s> :TestSuite<CR>   " t Ctrl+s
-nmap <silent> t<C-l> :TestLast<CR>    " t Ctrl+l
-nmap <silent> t<C-g> :TestVisit<CR>   " t Ctrl+g
+nmap <silent> t<C-n> :TestNearest<CR>
+nmap <silent> t<C-f> :TestFile<CR>
+nmap <silent> t<C-s> :TestSuite<CR>
+nmap <silent> t<C-l> :TestLast<CR>
+nmap <silent> t<C-g> :TestVisit<CR>
 
 "pytest mapping 
 "nmap <silent><Leader>f <Esc>:Pytest file<CR>
@@ -291,7 +220,7 @@ let g:snipMate = {}
 " ---------------------------------------------- "
 "Get NERDTree 
 "Open NERDTree with Ctrl-n
-map <C-n> :NERDTreeToggle<CR> 
+nnoremap <C-n> :NERDTreeToggle<CR>
 "autocmd VimEnter * NERDTree
 "autocmd VimEnter * wincmd p " Do not focus cursor on NERDTree 
 let NERDTreeMinimalUI = 1
@@ -305,7 +234,7 @@ let g:gitgutter_max_signs = 500  " default value for detecting changes
 
 "Powerline-plugin
 "python from powerline.vim import setup as powerline_setup
-set rtp+=/usr/local/lib/python3/dist-packages/powerline/bindings/vim/
+
 "python powerline_setup()
 "python del powerline_setup
 set laststatus=2
@@ -328,36 +257,8 @@ let wiki_1.path_html = '~/friendly-barnacle/vimwiki_html/'
 let g:vimwiki_list = [wiki_1,] " wiki_2]
 let g:vimwiki_list = [{'path':'~/friendly-barnacle/vimwiki/', 'path_html':'~/friendly-barnacle/vimwiki_html/'}]
 
-"Highlight yanked text
-augroup LuaHighlight
-      autocmd!
-      autocmd TextYankPost * silent! lua require'vim.highlight'.on_yank()
-augroup END
-
 "Open vim help on a vertical split
 augroup vimrc_help
     autocmd!
     autocmd BufEnter *.txt if &buftype == 'help' | wincmd L | endif
 augroup END
-
-"Vimspector debugging
-let g:vimspector_enable_mappings = 'HUMAN'
-let g:python3_host_prog = '/usr/bin/python3.8'
-let g:vimwiki_list = [wiki_1,] " wiki_2]
-"let g:vimwiki_list = [{'path':'~/friendly-barnacle/vimwiki/', 'path_html':'~/friendly-barnacle/vimwiki_html/'}]
-
-
-" ---------------------------------- "
-"  Forgit stuff
-
-nnoremap <leader>gcn :CopilotChatToggle<CR>
-"Copilot
-lua << EOF
-require("CopilotChat").setup {
-  debug = true, -- Enable debugging
-  -- See Configuration section for rest
-  -- Q: how to make copilot to accept the suggestion?
-  -- A: press <C-n> to accept the suggestion
-
-}
-EOF
