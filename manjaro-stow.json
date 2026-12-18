@@ -114,6 +114,9 @@
     ".",
     [
       ".xprofile",
+      ".config/git-browse/browser.yml",
+      ".config/git-browse/all.yml",
+      ".config/git-browse/render",
       ".config/picom/picom.conf",
       ".local/bin/manjaro-clipboard.py"
     ]
@@ -133,7 +136,8 @@
     "scripts",
     ".local/bin",
     [
-      "wal-set"
+      "wal-set",
+      "git-browse"
     ]
   ],
   [

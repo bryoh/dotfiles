@@ -1,0 +1,25 @@
+gui:
+  screenMode: half
+  enlargedSideViewLocation: top
+  showCommandLog: false
+  showRandomTip: false
+git:
+  autoFetch: false
+  log:
+    order: topo-order
+    showGraph: always
+    showWholeGraph: false
+  diffRenderers:
+    - name: Side by side
+      colorArg: never
+      command: ~/.config/git-browse/render --width={{.width}} --side-by-side
+    - name: Unified
+      colorArg: never
+      command: ~/.config/git-browse/render --width={{.width}} --line-numbers
+keybinding:
+  commits:
+    # Ctrl+L is already used for pane navigation in tmux.
+    openLogMenu: <f2>
+disableStartupPopups: true
+update:
+  method: never

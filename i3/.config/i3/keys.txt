@@ -14,6 +14,8 @@ Terminals with tmux    Alt+/ then T
   Inside tmux, press ] then u to open a link or ] then g to copy a
   URL, path or Git hash. Type the pink label. Esc cancels.
   Press ] then [ then s to search visible text and jump by label.
+  Press ] then Shift+G for the Git log graph. F2 then Enter switches
+  branches shown, | switches diff layout, and q returns to the shell.
 
 Clipboard and snipping    Alt+/ then C
   H  History (Alt+V)         Type to search, Enter to copy, then paste

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Keep the first hunk visible. LazyGit shows full commit details with u.
+# Pass through file diffs and commits with no patch unchanged.
+awk '
+    NR == 1 && /^commit [[:xdigit:]]+/ { header = 1 }
+    /^diff --/ { header = 0; preamble = "" }
+    header { preamble = preamble $0 ORS; next }
+    { print }
+    END { if (header) printf "%s", preamble }
+' | delta --no-gitconfig --dark --paging=never --wrap-max-lines=unlimited \
+    --hunk-header-decoration-style=none --keep-plus-minus-markers "$@"

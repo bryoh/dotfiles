@@ -58,6 +58,24 @@ Press `]` → `?` to search by shortcut, group or action. Try `flash`, `URL` or 
 
 For a fresh ARM64 Linux installation, build tmux-fingers in `~/.tmux/plugins/tmux-fingers` with `shards build tmux-fingers --release --production` using Crystal 1.19 or newer and a C toolchain. Reload tmux with `]` → `r`. Flash uses Python 3.
 
+### Git log browser
+
+Inside a repository, press `]` → `Shift+G` to open the current branch in a new tmux window. From any terminal, run `git browse` for the current branch or `git browse --all` for all local and remote-tracking branches. The browser uses local history and skips automatic fetching.
+
+| Key in the commits panel | Action |
+| --- | --- |
+| `j` / `k` or `↓` / `↑` | Select a commit and preview its changes below the graph |
+| `F2` → `Enter` | Toggle between the current branch and the whole graph without checking out a branch |
+| `Shift+\` (the pipe key) | Switch between side-by-side and unified diffs |
+| `J` / `K` | Scroll the diff down or up |
+| `u` | Read the full commit message and author details |
+| `Enter` / `Esc` | Browse the changed files / return to the graph |
+| `?` / `q` | Show LazyGit shortcuts / quit |
+
+This is a full LazyGit session. Selecting a commit previews it. Pressing `Space` requests a checkout.
+
+The [launcher](../scripts/git-browse) looks in `~/.local/opt/git-browse/bin` first, then on `PATH`. For a fresh install, place [LazyGit 0.68.0](https://github.com/jesseduffield/lazygit/releases/tag/v0.68.0) and [Delta](https://github.com/dandavison/delta) there as `lazygit` and `delta`. The [browser profile](../manjaro/.config/git-browse/browser.yml) is separate from the regular LazyGit configuration.
+
 ## Clipboard and snipping
 
 | Direct shortcut | After Alt+/ | Action |

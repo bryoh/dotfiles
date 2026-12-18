@@ -40,7 +40,7 @@ def key_name(key):
 # Order common actions first within each group. A leading [ means copy mode.
 GROUPS = {
     "Links": "u g [s C-u [o",
-    "Search": "/ C-f C-g C-d M-i M-h F f",
+    "Search": "G / C-f C-g C-d M-i M-h F f",
     "Clipboard": "y Y C-c C-v = #",
     "Panes": "h j k l C-h C-j C-k C-a H J K L | - % \" \\ _ o ; q z x ! { } m M E C-o M-o Up Down Left Right",
     "Windows": "c BSpace n p C-n C-p w , & . < > ' M-n M-p Space M-1 M-2 M-3 M-4 M-5 M-6 M-7 1 2 3 4 5 6 7 8 9 0",

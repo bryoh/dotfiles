@@ -1,0 +1,25 @@
+#!/bin/sh
+# Open LazyGit's commits panel with its own configuration and UI state.
+set -eu
+config=$HOME/.config/git-browse
+files=$config/browser.yml
+usage() { echo 'Usage  git browse [--all]'; }
+[ "$#" -le 1 ] || { usage >&2; exit 2; }
+case "${1:-}" in
+    '') ;;
+    --all|-a) files=$files,$config/all.yml ;;
+    --help|-h)
+        usage
+        echo 'F2 then Enter switches scope. | toggles the diff layout. q quits.'
+        exit 0 ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+git rev-parse --git-dir >/dev/null
+export PATH="$HOME/.local/opt/git-browse/bin:$PATH"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}/git-browse"
+if ! command -v delta >/dev/null || ! command -v lazygit >/dev/null; then
+    echo 'Git Browse requires LazyGit with diffRenderers support and git-delta.' >&2
+    exit 1
+fi
+exec lazygit --use-config-file "$files" log
