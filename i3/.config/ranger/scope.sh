@@ -49,9 +49,14 @@ safepipe() { "$@"; test $? = 0 -o $? = 141; }
 # Image previews, if enabled in ranger.
 if [ "$preview_images" = "True" ]; then
     case "$mimetype" in
-        # Image previews for SVG files, disabled by default.
+        # Rasterize SVGs for the configured graphical image backend.
         image/svg+xml)
-           convert "$path" "$cached" && exit 6 || exit 1;;
+            if command -v magick >/dev/null 2>&1; then
+                magick "$path" "$cached" && exit 6
+            elif command -v convert >/dev/null 2>&1; then
+                convert "$path" "$cached" && exit 6
+            fi
+            exit 1;;
         # Image previews for image files. w3mimgdisplay will be called for all
         # image files (unless overriden as above), but might fail for
         # unsupported types.
@@ -109,8 +114,11 @@ case "$mimetype" in
         try safepipe highlight --out-format=${highlight_format} "$path" && { dump | trim; exit 5; }
         try safepipe pygmentize -f ${pygmentize_format} "$path" && { dump | trim; exit 5; }
         exit 2;;
-    # Ascii-previews of images:
+    # Terminal image previews. Chafa works in tmux and does not require X11.
     image/*)
+        if command -v chafa >/dev/null 2>&1; then
+            chafa --format=symbols --size="${width}x${height}" "$path" && exit 5
+        fi
         img2txt --gamma=0.6 --width="$width" "$path" && exit 4 || exit 1;;
     # Display information about media files:
     video/* | audio/*)

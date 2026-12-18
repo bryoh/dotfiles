@@ -65,8 +65,9 @@ echo "deb https://download.sublimetext.com/ apt/stable/" | sudo tee /etc/apt/sou
 sudo apt update 
 sudo apt install -y sublime-text
 
-# Install ranger 
-sudo apt install -y highlight atool w3m poppler-utils caca-utils
+# Install ranger and terminal-safe preview helpers. Chafa renders previews in
+# Ranger's pane without depending on X11 or w3mimgdisplay.
+sudo apt install -y highlight atool w3m imagemagick poppler-utils caca-utils chafa
 sudo apt install -y ranger 
 
 cd ~

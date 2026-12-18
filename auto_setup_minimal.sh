@@ -15,6 +15,7 @@ APT_PACKAGES=(
   bat
   build-essential
   caca-utils
+  chafa
   cmake
   curl
   fd-find
@@ -23,6 +24,7 @@ APT_PACKAGES=(
   fzf
   git
   highlight
+  imagemagick
   jq
   libimage-exiftool-perl
   mediainfo
