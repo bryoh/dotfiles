@@ -166,9 +166,11 @@ do
     break
   fi
 done
-# Display 
-# export DISPLAY=$(awk '/nameserver / {print $2; exit}' /etc/resolv.conf 2>/dev/null):0
-if grep -qi microsoft /proc/version 2>/dev/null; then
+# Display: WSLg exposes Xwayland through the local :0 socket. The hostname-
+# based display is only for legacy WSL with an external X server.
+if grep -qi microsoft /proc/version 2>/dev/null && [[ -n ${WAYLAND_DISPLAY:-} && -S /tmp/.X11-unix/X0 ]]; then
+  export DISPLAY=:0
+elif grep -qi microsoft /proc/version 2>/dev/null && [[ -z ${DISPLAY:-} ]]; then
   export DISPLAY="$(hostname).mshome.net:0.0"
 fi
 
@@ -217,6 +219,7 @@ alias treel='tree | less'
 alias skim="""sk --ansi -i -c 'rg --color=always --line-number "{}"'"""  
 alias grim="nvim -c :Rg"
 alias downloads='cd /mnt/c/Users/B_Nyamu/Downloads/'
+alias fungua_notes='cd "/mnt/c/Users/B_Nyamu/OneDrive - Domino Printing Sciences/Documents/vault/work"'
 #alias cat='bat'
 alias compare_develop='git diff $(git_develop_branch)...$(git_current_branch ) | cdiff -s'
 #alias python=/usr/local/bin/python3.7
