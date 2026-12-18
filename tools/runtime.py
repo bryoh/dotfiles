@@ -17,8 +17,18 @@ PLUGINS = json.loads((HERE / "plugins.lock.json").read_text())
 TARGET = f"{platform.system().lower()}-{platform.machine()}"
 ROOT = Path.home() / ".local/share/dotfiles"
 CURRENT = ROOT / "current"
-LOCK = hashlib.sha256(json.dumps([TARGET, TOOLS, PLUGINS], sort_keys=True).encode()
-                      + Path(__file__).read_bytes()).hexdigest()
+PREVIOUS = ROOT / "previous"
+PACKAGES = ROOT / "packages"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "dotfiles"
+
+
+def digest(*values):
+    return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
+
+
+# Bump a recipe when its build steps change. Editing diagnostics costs no rebuild.
+RECIPES = {name: 1 for name in TOOLS if name not in ("gitstatusd", "tmux-fingers")}
+LOCK = digest(2, TARGET, TOOLS, PLUGINS, RECIPES)
 
 
 def checksum(file):
@@ -194,11 +204,59 @@ def check_versions(prefix):
             raise ValueError(f"Expected {name} {spec['version']}, found {output}")
 
 
-def verified():
-    if not CURRENT.is_symlink() or not (CURRENT / ".verified").is_file():
+def intact(directory, key=None):
+    stamp = directory / ".verified"
+    if not stamp.is_file():
         return False
-    record = (CURRENT / ".verified").read_text().splitlines()
-    if len(record) != 2 or record[0] != LOCK or record[1] != fingerprint(CURRENT):
+    record = stamp.read_text().splitlines()
+    return (len(record) == 2 and (key is None or record[0] == key)
+            and record[1] == fingerprint(directory))
+
+
+def package_key(name):
+    spec = TOOLS[name]
+    assets = spec["assets"]
+    return digest(TARGET, name, RECIPES[name], spec["version"], assets.get("source") or assets[TARGET])
+
+
+def link_tool(name, prefix, temp, cache):
+    if name not in RECIPES:
+        return install_tool(name, prefix, temp, cache)
+    key = package_key(name)
+    pattern = f"{name}-{key[:12]}-"
+    package = next((p for p in PACKAGES.glob(pattern + "*")
+                    if not p.is_symlink() and intact(p, key)), None)
+    if package is None:
+        # Compiled modules embed their absolute path. Keep this prefix stable.
+        package = Path(tempfile.mkdtemp(prefix=pattern, dir=PACKAGES))
+        try:
+            (package / "bin").mkdir()
+            install_tool(name, package, temp, cache)
+            (package / ".verified").write_text(f"{key}\n{fingerprint(package)}\n")
+        except BaseException:
+            shutil.rmtree(package)
+            raise
+    else:
+        print(f"Reusing {name} {TOOLS[name]['version']}", flush=True)
+    (prefix / "packages" / name).symlink_to(package)
+    for binary in (package / "bin").iterdir():
+        (prefix / "bin" / binary.name).symlink_to(Path("..") / "packages" / name / "bin" / binary.name)
+
+
+def intact_release(prefix, locked=False):
+    if not intact(prefix, LOCK if locked else None):
+        return False
+    packages = prefix / "packages"
+    if not packages.is_dir():
+        return not locked  # Previous releases contained all tools directly.
+    names = {link.name for link in packages.iterdir()}
+    if locked and names != set(RECIPES):
+        return False
+    return all(intact(packages / name, package_key(name) if locked else None) for name in names)
+
+
+def verified():
+    if not CURRENT.is_symlink() or not intact_release(CURRENT, locked=True):
         return False
     try:
         check_versions(CURRENT)
@@ -214,20 +272,23 @@ def prepare():
         raise ValueError(f"Refusing to replace {CURRENT}")
     if verified():
         return CURRENT.resolve()
-    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "dotfiles"
+    cache = CACHE
     cache.mkdir(parents=True, exist_ok=True)
-    ROOT.mkdir(parents=True, exist_ok=True)
-    # Zsh embeds absolute paths to modules, so keep its build prefix stable.
+    PACKAGES.mkdir(parents=True, exist_ok=True)
+    if PREVIOUS.is_symlink() and intact_release(PREVIOUS, locked=True):
+        check_versions(PREVIOUS)
+        return PREVIOUS.resolve()
     prefix = Path(tempfile.mkdtemp(prefix=LOCK[:12] + "-", dir=ROOT))
     try:
         (prefix / "bin").mkdir()
+        (prefix / "packages").mkdir()
         print(f"Preparing locked plugins and tools for {TARGET} ...", flush=True)
         with tempfile.TemporaryDirectory() as directory, ThreadPoolExecutor(6) as pool:
             jobs = [pool.submit(install_plugin, group, repo, **pin, prefix=prefix, cache=cache)
                     for group, entries in PLUGINS.items() for repo, pin in entries.items()]
             for job in jobs:
                 job.result()
-            jobs = [pool.submit(install_tool, name, prefix, Path(directory), cache)
+            jobs = [pool.submit(link_tool, name, prefix, Path(directory), cache)
                     for name, spec in TOOLS.items()
                     if TARGET in spec["assets"] or "source" in spec["assets"]]
             for job in jobs:
@@ -243,10 +304,18 @@ def prepare():
         raise
 
 
+def point_to(target, prefix):
+    if target.exists() and not target.is_symlink():
+        raise ValueError(f"Refusing to replace {target}")
+    with tempfile.TemporaryDirectory(dir=target.parent) as temp:
+        link = Path(temp) / "link"
+        link.symlink_to(prefix)
+        link.replace(target)
+
+
 def activate(prefix):
     if prefix == CURRENT.resolve():
         return
-    with tempfile.TemporaryDirectory(dir=ROOT) as temp:
-        link = Path(temp) / "current"
-        link.symlink_to(prefix)
-        link.replace(CURRENT)
+    if CURRENT.is_symlink() and intact_release(CURRENT):
+        point_to(PREVIOUS, CURRENT.resolve())
+    point_to(CURRENT, prefix)
