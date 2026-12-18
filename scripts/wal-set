@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Use the branch's colours until a custom wallpaper is chosen.
+# Match the active display without regenerating the desktop colour palette.
 set -eu
-default=$HOME/.local/share/backgrounds/manjaro.jpg
+backgrounds=$HOME/.local/share/backgrounds
+default=$backgrounds/manjaro.jpg
 case "${1:-}" in
     --restore)
-        image=$default
-        if [[ -s $HOME/.cache/wal/wal ]]; then
+        resolution=$(xrandr --current | awk '/\*/ { print $1; exit }')
+        image=$backgrounds/i3-$resolution.png
+        if [[ ! -f $image && -s $HOME/.cache/wal/wal ]]; then
             previous=$(cat "$HOME/.cache/wal/wal")
             [[ ! -f $previous ]] || image=$previous
-        fi ;;
+        fi
+        [[ -f $image ]] || image=$default ;;
     --random)
         image=$(find "$HOME/Pictures" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) 2>/dev/null | shuf -n 1)
         image=${image:-$default} ;;

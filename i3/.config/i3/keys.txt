@@ -23,7 +23,8 @@ Clipboard and snipping    Alt+/ then C
 
 Display    Alt+X, Super+X or Ctrl+Alt+X, then a number for this login
   1  1920x1080      2  2560x1440      3  1680x1050 (login default)
-  4  3840x2160      5  1920x1200
+  4  3840x2160      5  1920x1200      6  2048x1152
+  Each preset applies the matching i3 wallpaper.
   Reopen apps if you need them to refresh their text size.
 
 Direct shortcuts    Hold Alt for each shortcut below.

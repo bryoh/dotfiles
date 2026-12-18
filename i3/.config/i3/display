@@ -3,7 +3,7 @@
 set -eu
 out=Virtual-1
 modes=$(xrandr --query)
-printf '%s\n' "$modes" | grep -q "^$out connected" || exit 0
+printf '%s\n' "$modes" | grep -q "^$out connected" || exit 1
 add_mode() {
     mode=$1
     if ! printf '%s\n' "$modes" | grep -q "^[[:space:]]*$mode[[:space:]]"; then
@@ -21,10 +21,12 @@ select_mode() {
 }
 case "$1" in
     auto) select_mode 1680x1050 96 || select_mode 1920x1200 96 || select_mode 1920x1080 96 ;;
-    3) select_mode 1680x1050 96 ;;
-    5) select_mode 1920x1200 96 ;;
-    4) select_mode 3840x2160 144 ;;
-    2) select_mode 2560x1440 120 ;;
     1) select_mode 1920x1080 96 ;;
+    2) select_mode 2560x1440 120 ;;
+    3) select_mode 1680x1050 96 ;;
+    4) select_mode 3840x2160 144 ;;
+    5) select_mode 1920x1200 96 ;;
+    6) select_mode 2048x1152 96 ;;
     *) exit 2 ;;
 esac
+"$HOME/.local/bin/wal-set" --restore

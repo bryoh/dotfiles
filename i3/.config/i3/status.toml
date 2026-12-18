@@ -55,7 +55,7 @@ block = "menu"
 text = "      "
 [[block.items]]
 display = " Lock "
-cmd = "i3lock --color=222d31"
+cmd = "~/.config/i3/lock"
 [[block.items]]
 display = " Restart "
 cmd = "systemctl reboot"

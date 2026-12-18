@@ -13,6 +13,7 @@
       ".config/i3/modes.conf",
       ".config/i3/rules.conf",
       ".config/i3/display",
+      ".config/i3/lock",
       ".config/i3/snip-edit",
       ".config/i3/keys.txt",
       ".config/i3/i3status.conf",
@@ -132,6 +133,19 @@
     ".local/bin",
     [
       "wal-set"
+    ]
+  ],
+  [
+    ".",
+    "i3-wallpapers",
+    ".local/share/backgrounds",
+    [
+      "i3-1680x1050.png",
+      "i3-1920x1080.png",
+      "i3-1920x1200.png",
+      "i3-2048x1152.png",
+      "i3-2560x1440.png",
+      "i3-3840x2160.png"
     ]
   ],
   [

@@ -152,6 +152,9 @@ Enter with `Alt+X`, `Super+X`, `Ctrl+Alt+X` or `Alt+/ → X`. Select a number to
 | `3` | 1680 × 1050 (login default) | 96 |
 | `4` | 3840 × 2160 (4K) | 144 |
 | `5` | 1920 × 1200 | 96 |
+| `6` | 2048 × 1152 | 96 |
+
+Login and display changes load the matching [wallpaper](../i3-wallpapers/) by filename, such as `i3-1680x1050.png`. Run `wal-set --restore` to reapply it after a manual wallpaper change. If the image is missing, the last Pywal selection or the default wallpaper is used.
 
 Use `Esc` to cancel or `Backspace` for the guided menu. Some apps need reopening to pick up the new text size.
 
@@ -172,12 +175,18 @@ Enter with `Alt+0` or `Alt+/ → S`. Locking is immediate. Logging out, rebootin
 
 | Key in session mode | Direct shortcut | Action |
 | --- | --- | --- |
-| `L` | `Alt+Esc`, `Super+Esc` | Lock the screen |
+| `L` | `Alt+Esc`, `Super+Esc` | Lock with the portrait clock |
 | `E` | `Alt+Shift+E`, `Super+Shift+E` | Log out of i3 |
 | `R` | — | Reboot Manjaro |
 | `Shift+S` | — | Shut down Manjaro |
 | `Enter`, `Esc` | — | Cancel |
 | `Backspace` | — | Return to the guided menu |
+
+The bar’s **Lock** action and automatic locking use the same [lock script](../i3/.config/i3/lock). Type your usual password and press `Enter` to unlock. A gold ring appears as you type.
+
+At login, `~/.config/i3/lock --prepare` uses `rsvg-convert` to cache the portrait from each `~/.local/share/backgrounds/i3-WIDTHxHEIGHT.png`. Run it again after replacing a wallpaper. A missing image leaves the clock on black.
+
+On a new machine, keep the system `i3lock` and its PAM configuration. Install the [i3lock-color build](https://github.com/Raymo111/i3lock-color/tree/e6c0caf9b7aa22cc7864493132a1a2e258da1761) as `~/.local/opt/i3lock-color/bin/i3lock` for the portrait clock. If it is unavailable, the script uses the system locker.
 
 ## Configuration files
 

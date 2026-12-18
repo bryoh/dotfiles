@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Render the static artwork at login, never while xss-lock is waiting.
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/i3lock
+if [[ ${1:-} == --prepare ]]; then
+    set -eu
+    umask 077
+    mkdir -p "$cache"
+    trap 'rm -f -- "${tmp:-}"' EXIT
+    for source in "$HOME"/.local/share/backgrounds/i3-*x*.png; do
+        [[ -f $source && ${source##*/} =~ ^i3-([1-9][0-9]*)x([1-9][0-9]*)\.png$ ]] || continue
+        w=${BASH_REMATCH[1]} h=${BASH_REMATCH[2]}
+        target=$cache/portrait-${w}x$h.png
+        [[ -s $target && $target -nt $source && $target -nt $0 ]] && continue
+
+        # The centre third of each wallpaper contains the portrait, between the key lists.
+        tmp=$(mktemp "$cache/.portrait.XXXXXXXX")
+        rsvg-convert -o "$tmp" <<SVG
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="$w" height="$h">
+  <defs>
+    <clipPath id="portrait"><rect x="33.2%" width="33.6%" height="100%"/></clipPath>
+    <linearGradient id="fade">
+      <stop stop-color="#ebbb72" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ebbb72"/>
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="black"/>
+  <image width="100%" height="100%" clip-path="url(#portrait)"
+         transform="translate($((w*15/100)) -$((h*6/100))) scale(1.12)"
+         xlink:href="data:image/png;base64,$(base64 -w0 "$source")"/>
+  <svg x="17.5%" y="66.5%" width="18%" height="10%" viewBox="-108 -28 216 56">
+    <rect x="-106" y="0" width="72" height="1" fill="url(#fade)"/>
+    <rect x="-106" y="0" width="72" height="1" fill="url(#fade)" transform="scale(-1 1)"/>
+    <g fill="none" stroke="#ebbb72" stroke-width="2.3" stroke-linecap="round">
+      <path d="M-9 -4v-5a9 9 0 0 1 18 0v5"/>
+      <rect x="-14" y="-4" width="28" height="22" rx="5"/>
+      <path d="M0 6v5"/>
+    </g>
+    <circle cy="5" r="2.5" fill="#ebbb72"/>
+  </svg>
+</svg>
+SVG
+        mv -f -- "$tmp" "$target"
+    done
+    exit 0
+fi
+
+# Use the system locker if the optional build or its libraries are unavailable.
+locker=$HOME/.local/opt/i3lock-color/bin/i3lock
+fallback() { exec /usr/bin/i3lock --nofork --color=222d31; }
+"$locker" --version >/dev/null 2>&1 || fallback
+resolution=$(xrandr --current | awk '/\*/ {print $1; exit}')
+[[ $resolution =~ ^([1-9][0-9]*)x[1-9][0-9]*$ ]] || fallback
+width=${BASH_REMATCH[1]}
+dpi=$(xrdb -query | awk '$1 == "Xft.dpi:" {printf "%.0f", $2; exit}')
+[[ $dpi =~ ^[1-9][0-9]*$ ]] || dpi=96
+# i3lock-color applies Xft scaling to font sizes and the indicator.
+size=$((width * 96 / dpi))
+image=$cache/portrait-$resolution.png
+args=()
+[[ -s $image && -r $image ]] && args+=(--image="$image")
+
+# Keep the locker's PID and the sleep inhibitor file descriptor from xss-lock.
+exec "$locker" --nofork --color=000000 "${args[@]}" \
+    --clock --force-clock --time-str='%H:%M' --date-str='%A, %-d %B' \
+    --time-font='SFNS Display:style=Thin' --date-font='SFNS Display' \
+    --time-color=fff4e2 --date-color=ebbb72 \
+    --time-size="$((size*112/1000))" --date-size="$((size*21/1000))" \
+    --time-pos='x+w*0.265:y+h*0.48' --date-pos='tx:y+h*0.57' \
+    --ind-pos='x+w*0.265:y+h*0.715' --radius="$((size*24/1000))" --ring-width="$((size/400))" \
+    --inside-color=00000000 --insidever-color=00000000 --insidewrong-color=00000000 \
+    --line-color=00000000 --separator-color=00000000 \
+    --ring-color=b48750 --ringver-color=ebbb72 --ringwrong-color=ff8873 \
+    --keyhl-color=fff4e2 --bshl-color=ff8873 \
+    --verif-text='Checking…' --wrong-text='Try again' --noinput-text='' \
+    --verif-pos='ix:y+h*0.835' --wrong-pos='ix:y+h*0.835' --modif-pos='ix:y+h*0.89' \
+    --verif-font='SFNS Display' --wrong-font='SFNS Display' \
+    --verif-size="$((size/60))" --wrong-size="$((size/60))" --modif-size="$((size/72))" \
+    --verif-color=ebbb72 --wrong-color=ff8873 --modif-color=fff4e2
