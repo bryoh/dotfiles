@@ -31,11 +31,13 @@ require("lazy").setup({
     -- A folded Stow directory can also contain old, unpinned plugin specs.
     { import = "plugins.aerial_nvim" },
     { import = "plugins.bufferline" },
+    { import = "plugins.copilot" },
     { import = "plugins.dressing" },
     { import = "plugins.gitsigns" },
     { import = "plugins.init" },
     { import = "plugins.lsp.dap" },
     { import = "plugins.lsp.lspconfig" },
+    { import = "plugins.markdown" },
     { import = "plugins.mini-files" },
     { import = "plugins.neo-tree" },
     { import = "plugins.nvim-cmp" },

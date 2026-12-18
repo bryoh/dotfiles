@@ -9,11 +9,13 @@
       ".config/nvim/lua/config/options.lua",
       ".config/nvim/lua/plugins/aerial_nvim.lua",
       ".config/nvim/lua/plugins/bufferline.lua",
+      ".config/nvim/lua/plugins/copilot.lua",
       ".config/nvim/lua/plugins/dressing.lua",
       ".config/nvim/lua/plugins/gitsigns.lua",
       ".config/nvim/lua/plugins/init.lua",
       ".config/nvim/lua/plugins/lsp/dap.lua",
       ".config/nvim/lua/plugins/lsp/lspconfig.lua",
+      ".config/nvim/lua/plugins/markdown.lua",
       ".config/nvim/lua/plugins/mini-files.lua",
       ".config/nvim/lua/plugins/neo-tree.lua",
       ".config/nvim/lua/plugins/nvim-cmp.lua",
@@ -23,6 +25,9 @@
       ".config/nvim/lua/plugins/telescope.lua",
       ".config/nvim/lua/plugins/tmux_nvim.lua",
       ".config/nvim/lua/plugins/vscode_nvim.lua",
+      ".config/nvim/lua/search_replace/init.lua",
+      ".config/nvim/lua/search_replace/interactions.lua",
+      ".config/nvim/lua/search_replace/spectre.lua",
       ".config/nvim/stylua.toml"
     ]
   },

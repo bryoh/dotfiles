@@ -1,5 +1,9 @@
 {
   "nvim": {
+    "HakonHarnes/img-clip.nvim": {
+      "commit": "b6ddfb97b5600d99afe3452d707444afda658aca",
+      "sha256": "ef29edca69994d3f2d9c65de8628b43a08fa5d4687ae821dff66bc586085952c"
+    },
     "JoosepAlviste/nvim-ts-context-commentstring": {
       "commit": "6141a40173c6efa98242dc951ed4b6f892c97027",
       "sha256": "abe06bc704f1ffefc49f58a5a2a56a21c96b679dfd0b5d3fd707866a2831952f"
@@ -11,6 +15,10 @@
     "MagicDuck/grug-far.nvim": {
       "commit": "91b7e58b6ffc6ddad5acb7a7c1df21257724449e",
       "sha256": "95771a1bb5d903aad4ce8880d801adfd6d68c12bc6005000ebeae5c6b4b3f565"
+    },
+    "MeanderingProgrammer/render-markdown.nvim": {
+      "commit": "c7188a8f9d2953696b6303caccbf39c51fa2c1b1",
+      "sha256": "22f50887bef06f2ebd67b1c3b121a5f08f1f9828a52c482849d8cf39293a1e31"
     },
     "Mofiqul/vscode.nvim": {
       "commit": "a2aee499c7276228956eee6313b60639ea37a741",
@@ -71,6 +79,10 @@
     "folke/which-key.nvim": {
       "commit": "fcbf4eea17cb299c02557d576f0d568878e354a4",
       "sha256": "6059cef541dd8d13abb19d6465a76bf447ca23b9b5f17dbbf5a4c251852b9941"
+    },
+    "grapp-dev/nui-components.nvim": {
+      "commit": "1654dd709f13874089eefc80d82e0eb667f7fdfb",
+      "sha256": "28de71a7a6dd48665e00f792335ab2729a1ca629451fc8deeb10aaad7f78d506"
     },
     "jecaro/fugitive-difftool.nvim": {
       "commit": "4d32b396ecf9e16a8b79e2b6c538958579d4a52b",
@@ -203,6 +215,10 @@
     "tpope/vim-fugitive": {
       "commit": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",
       "sha256": "282aba4359b60d1ee9fcfe0ce4b64c78b3dbb78926db9fdf5d70440a74f7eec6"
+    },
+    "zbirenbaum/copilot.lua": {
+      "commit": "faa347cef2a9429eec14dada549e000a3b8d0fc9",
+      "sha256": "aed6d347e7c307738b758c34608d76601946bbf20b4a2fb9488a394742214113"
     }
   },
   "tmux": {

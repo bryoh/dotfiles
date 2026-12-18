@@ -85,8 +85,11 @@ map("n", "<localleader>hu", function() Snacks.picker.undo() end, { desc = "Undo 
 
 map("n", "<localleader>s", "", { desc = "Search and Replace" })
 map("n", "<localleader>ss", function() Snacks.picker.search_history() end, { desc = "Search history" })
-map("v", "<localleader>sw", function() require("spectre").open_visual() end, { desc = "Search selection" })
-map("n", "<localleader>sf", function() require("spectre").open_file_search({ select_word = false }) end, { desc = "Search current file" })
+map("n", "<localleader>sr", function() require("search_replace").toggle() end, { desc = "Search and replace sidebar" })
+map("n", "<localleader>sw", function() require("search_replace").open({ word = true }) end, { desc = "Search current word" })
+map("x", "<localleader>sw", "<Esc><cmd>SearchReplace selection<cr>", { desc = "Search selection" })
+map("n", "<localleader>sf", function() require("search_replace").open({ file = true }) end, { desc = "Search current file" })
+map("n", "<localleader>sR", function() require("spectre").toggle() end, { desc = "Original Spectre panel" })
 
 -- Add a localleader keymap to remove empty lines with confirmation on the visually selected files
 map("v", "<localleader>r", function() vim.cmd("'<,'>s/^\\s*$\\n//gc") end, { desc = "Remove empty lines (selection)" })
@@ -171,3 +174,9 @@ map("n", "<localleader>cv", "<cmd>vsplit | Telescope lsp_definitions<CR>", { des
 map("n", "<localleader>ch", "<cmd>split | Telescope lsp_definitions<CR>", { desc = "Definitions in horizontal split" })
 
 --==============================================================================
+-- GitHub Copilot
+--==============================================================================
+
+map("n", "<localleader>a", "", { desc = "GitHub Copilot" })
+map("n", "<localleader>ad", "<cmd>Copilot disable<cr>", { desc = "Copilot: disable" })
+map("n", "<localleader>ae", "<cmd>Copilot enable<cr>", { desc = "Copilot: enable" })

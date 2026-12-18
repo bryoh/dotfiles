@@ -74,8 +74,8 @@ class ProfileTests(unittest.TestCase):
         (config / "init.lua").symlink_to(source / "init.lua")
         plugin = config / "lua/plugins/copilot-cmp.lua"
         plugin.symlink_to(source / "lua/plugins/copilot-cmp.lua")
-        other = plugin.with_name("copilot.lua")
-        other.symlink_to(self.home / "other-checkout/copilot.lua")
+        other = plugin.with_name("custom.lua")
+        other.symlink_to(self.home / "other-checkout/custom.lua")
         (config / "lazy-lock.json").write_text("old lock")
         result = subprocess.run(
             [sys.executable, "-c", "import sys, runpy; sys.platform = 'darwin'; "
@@ -84,9 +84,18 @@ class ProfileTests(unittest.TestCase):
         )
         self.assertIn("macos", result.stdout)
         self.assertFalse(plugin.is_symlink())
-        self.assertEqual(os.readlink(other), str(self.home / "other-checkout/copilot.lua"))
+        self.assertEqual(os.readlink(other), str(self.home / "other-checkout/custom.lua"))
         self.assertEqual((config / "lazy-lock.json").read_text(), "old lock")
         self.install("--profile", "macos", "--check")
+
+    def test_foreign_copilot_link_blocks_install(self):
+        link = self.home / ".config/nvim/lua/plugins/copilot.lua"
+        link.parent.mkdir(parents=True)
+        target = self.home / "other-checkout/copilot.lua"
+        link.symlink_to(target)
+        self.assertIn("copilot.lua", self.install("--profile", "macos", success=False))
+        self.assertEqual(os.readlink(link), str(target))
+        self.assertFalse((self.home / ".zshrc").exists())
 
     def test_independent_mac_neovim_config_blocks_changes(self):
         config = self.home / ".config/nvim"
