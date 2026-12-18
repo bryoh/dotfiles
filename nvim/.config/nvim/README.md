@@ -2,6 +2,12 @@
 
 All hosts use LazyVim with Blink and Snacks. Run `./stow-dotfiles` at the repository root to install or repair the pinned versions. See the [setup and migration guide](../../../README.md) and the [plugin lock](../../../tools/plugins.lock.json).
 
+## GitHub Copilot
+
+Run `./stow-dotfiles` to install the pinned Node.js runtime for Copilot. The plugin uses it directly, so switching Node versions for a project leaves Copilot unaffected.
+
+On each machine, open Neovim and run `:Copilot auth`. Follow the GitHub sign-in prompt in your browser, then run `:Copilot status`. Use `\ae` to enable suggestions and `\ad` to disable them.
+
 ## Search and replace sidebar
 
 `:SearchReplace` opens a persistent left sidebar backed by Spectre's ripgrep

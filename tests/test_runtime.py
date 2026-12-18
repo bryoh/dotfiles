@@ -55,6 +55,20 @@ class RuntimeTests(unittest.TestCase):
         self.command(self.current / "bin/vim", "-Nu", self.home / ".vimrc", "-i", "NONE", "-n", "-es",
                      '+if exists(":G") != 2 | cquit | endif', "+qa!")
 
+    def test_copilot_starts_with_its_own_node(self):
+        # Neovim can start outside Zsh, or in a project with a different Node.
+        self.env["PATH"] = "/usr/bin:/bin"
+        output = self.command(
+            self.current / "bin/nvim", "--headless", "-i", "NONE", "-n", "example.lua",
+            '+lua vim.api.nvim_exec_autocmds("User", {pattern="VeryLazy"})',
+            '+lua local c = require("copilot.client"); '
+            'assert(vim.wait(10000, function() return c.initialized and c.buf_is_attached(0) end), '
+            'c.startup_error or "Copilot failed to attach"); print(c.get().config.cmd[1])',
+            "+qa!",
+        )
+        self.assertIn(str(self.current / "bin/copilot-node"), output)
+        self.assertNotIn("Error", output)
+
     def test_vim_and_neovim_share_the_windows_clipboard(self):
         self.env["WSL_DISTRO_NAME"] = "Ubuntu"
         self.env["PATH"] = f"{self.home}:{self.env['PATH']}"

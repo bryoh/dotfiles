@@ -20,6 +20,27 @@
     },
     "version": "0.25.0"
   },
+  "copilot-node": {
+    "assets": {
+      "darwin-arm64": {
+        "sha256": "b44dda7ea8b483f634fc68905757ce3f75f20a52467d748a12dfc364eb605960",
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.xz"
+      },
+      "darwin-x86_64": {
+        "sha256": "9f749d88dc6e897408052afabe47634f9543b3f79a1e019324cbc8adba4c4862",
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.xz"
+      },
+      "linux-aarch64": {
+        "sha256": "1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31",
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.xz"
+      },
+      "linux-x86_64": {
+        "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17",
+        "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz"
+      }
+    },
+    "version": "24.24.0"
+  },
   "delta": {
     "assets": {
       "darwin-arm64": {

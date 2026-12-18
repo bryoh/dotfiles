@@ -97,6 +97,10 @@ def install_tool(name, prefix, temp, cache):
     if name == "nvim":
         extract(archive, prefix / "neovim")
         (prefix / "bin/nvim").symlink_to("../neovim/bin/nvim")
+    elif name == "copilot-node":
+        # Keep the editor runtime independent of project Node versions and nvm.
+        extract(archive, temp / name)
+        executable(temp / name / "bin/node", prefix / "bin" / name)
     elif name == "tmux-fingers":
         executable(archive, prefix / "bin" / name)
     else:
