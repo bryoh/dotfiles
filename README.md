@@ -22,7 +22,7 @@ Use a home directory on the host filesystem. The first install needs network acc
 | --- | --- |
 | macOS | Install the Xcode command line tools and run `brew install python stow libevent utf8proc pkg-config bash gnu-sed` |
 | Debian or Ubuntu, including WSL | `sudo apt-get install build-essential bison pkg-config libevent-dev libncurses-dev ca-certificates curl git python3 stow tar xz-utils zsh` |
-| Manjaro | `sudo pacman -S --needed base-devel libevent ncurses curl git python stow tar xz zsh xclip` |
+| Manjaro | `sudo pacman -S --needed base-devel libevent ncurses curl git python stow tar xz zsh xclip xcape gtk3 python-gobject` |
 
 For **Intel macOS and ARM Linux**, install Crystal 1.19+ and Shards to build tmux-fingers unless the pinned version already exists on PATH or under `~/.tmux/plugins/tmux-fingers/bin`. Apple Silicon and x86 Linux use release binaries. Install a Nerd Font in the terminal emulator for the prompt icons.
 
@@ -95,8 +95,13 @@ These tools use the [Pixi manifest](development/pixi.toml) and [lockfile](develo
 
 ## Shared controls
 
+Press the tmux prefix (default `]`) and pause for about half a second to see common shortcuts grouped by panes, windows, tools and sessions. Press the next key to run it, or `Esc` to cancel. If you already know the shortcut, type it straight through. Press the prefix twice to type it literally.
+
+The guide follows your workstation's prefix and uses the tmux status line to trigger the popup. Below 58 columns or 14 rows, the hints stay in the status line.
+
 | Keys or command | Action |
 | --- | --- |
+| `] Space` | Browse nested tmux shortcut groups |
 | `] ?` | Search active tmux shortcuts |
 | `] u` or `] g` | Open a labeled URL or copy a labeled match |
 | `] [ s` | Jump in copy mode with Flash |

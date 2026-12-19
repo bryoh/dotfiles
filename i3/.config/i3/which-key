@@ -1,0 +1,241 @@
+#!/usr/bin/python3
+"""Show i3's current bindings without taking keyboard or pointer focus."""
+
+from ctypes import c_int32
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+
+MODES = Path(__file__).with_name("modes.conf")
+# FontAwesome section icons, indexed by i3's mode variables, not key choices.
+ICONS = {
+    "$menu": "", "$apps_menu": "", "$terminal_menu": "",
+    "$clipboard_menu": "", "$window_menu": "", "$layout_menu": "",
+    "$resize_menu": "", "$gaps_menu": "", "$display_menu": "",
+    "$session_menu": "",
+}
+KEYS = {"slash": "/", "Shift+slash": "?", "minus": "-", "plus": "+",
+        "Left": "←", "Right": "→", "Up": "↑", "Down": "↓",
+        "Return": "Enter", "Escape": "Esc", "BackSpace": "Backspace"}
+
+
+def key_name(key):
+    if key in KEYS:
+        return KEYS[key]
+    if key.startswith("Shift+"):
+        return "Shift+" + key_name(key[6:])
+    return key.upper() if len(key) == 1 else key.capitalize()
+
+
+def menus(source):
+    """Join the actual bindings to their short i3bar descriptions."""
+    names = {}
+    bindings = {}
+    mode = None
+    for line in source.splitlines():
+        line = line.strip()
+        if line.startswith("set "):
+            _, name, text = line.split(None, 2)
+            names[name] = text
+        elif line.startswith('mode "'):
+            mode = line.split('"')[1]
+            bindings[mode] = {}
+        elif line == "}":
+            mode = None
+        elif mode and line.startswith("bindsym "):
+            _, key, action = line.replace("--release ", "").split(None, 2)
+            bindings[mode].setdefault(action, []).append(key_name(key))
+
+    result = {}
+    for mode, actions in bindings.items():
+        hints = re.split(r"  +", names[mode])
+        title = "Shortcuts" if mode == "$menu" else hints.pop(0)
+        labels = dict(part.split(" ", 1) for part in hints if " " in part)
+        items, controls = [], []
+        for action, keys in actions.items():
+            key = keys[0]
+            if key in ("Esc", "Backspace", "Enter", "F1"):
+                controls.append((keys, {"Esc": "Close", "Backspace": "Back",
+                                        "Enter": "Done", "F1": "Guide"}[key]))
+                continue
+            destination = re.match(r'mode "(\$\w+)"', action)
+            icon = ICONS.get(destination[1], "") if destination else ""
+            label = labels.get(key)
+            if not label and key.startswith("Shift+") and "Shift" in labels and key[6:] in labels:
+                label = labels[key[6:]] + " · all"
+            items.append((keys, icon, label or action))
+        result[names[mode]] = (title, ICONS.get(mode, ""), items, controls)
+    return result
+
+
+def position(workspace, width, height):
+    # The workspace excludes i3bar. i3 reports negative outer gaps as uint32.
+    x = c_int32(workspace["x"]).value + (workspace["width"] - width) // 2
+    y = c_int32(workspace["y"]).value + workspace["height"] - height - 16
+    return x, y
+
+
+CSS = b"""
+window { background: transparent; }
+#panel {
+  background: rgba(28, 39, 44, 0.95);
+  border: 1px solid #4a696b;
+  border-radius: 13px;
+  padding: 18px 25px 22px;
+  min-width: 568px;
+}
+#panel.solid { background: #1c272c; border-radius: 0; }
+#panel label { color: #eef4f4; font: 12pt "SFNS Display"; }
+#panel .heading { font-weight: bold; font-size: 14pt; }
+#panel .icon { color: #9cdad1; font: 12pt FontAwesome; min-width: 20px; }
+#panel .symbol { color: #1abb9b; font: 15pt FontAwesome; }
+#panel .key {
+  color: #92f2da;
+  background: #214941;
+  border: 1px solid #35675e;
+  font: bold 11pt "SFNS Display";
+  padding: 3px 7px;
+  min-width: 15px;
+  border-radius: 5px;
+}
+#panel .hint { color: #b7cacc; font-size: 10.5pt; }
+#panel .small {
+  color: #daeaec;
+  background: #303f46;
+  border-color: #475b62;
+  font-size: 10pt;
+  padding: 2px 6px;
+}
+#panel separator { background: #394d53; min-height: 1px; }
+"""
+
+
+def run():
+    import gi
+    gi.require_version("Gdk", "3.0")
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gdk, GLib, Gtk
+
+    Gdk.set_program_class("I3WhichKey")
+    window = Gtk.Window(type=Gtk.WindowType.POPUP)
+    window.set_title("i3 shortcuts")
+    window.set_accept_focus(False)
+    window.set_resizable(False)
+    screen = window.get_screen()
+    visual = screen.get_rgba_visual()
+    if visual:
+        window.set_visual(visual)
+    window.connect("realize", lambda w: w.get_window().set_pass_through(True))
+    provider = Gtk.CssProvider()
+    provider.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_screen(screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    def label(box, text, classes=""):
+        widget = Gtk.Label(label=text)
+        for name in classes.split():
+            widget.get_style_context().add_class(name)
+        box.pack_start(widget, False, False, 0)
+
+    def show(title, icon, items, controls):
+        if window.get_child():
+            window.get_child().destroy()
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=15)
+        panel.set_name("panel")
+        if not screen.is_composited() or not visual:
+            panel.get_style_context().add_class("solid")
+        header = Gtk.Box(spacing=10)
+        label(header, icon, "symbol")
+        label(header, title, "heading")
+        header.pack_start(Gtk.Box(), True, True, 16)
+        for keys, description in controls:
+            group = Gtk.Box(spacing=6)
+            for key in keys:
+                label(group, key, "key small")
+            label(group, description, "hint")
+            header.pack_start(group, False, False, 4)
+        panel.add(header)
+        panel.add(Gtk.Separator())
+        grid = Gtk.Grid(column_spacing=38, row_spacing=12, column_homogeneous=True)
+        columns = 3 if len(items) >= 6 and len(items) != 8 else 2
+        for i, (keys, symbol, description) in enumerate(items):
+            row = Gtk.Box(spacing=10)
+            for key in keys:
+                label(row, key, "key")
+            if symbol:
+                label(row, symbol, "icon")
+            label(row, description)
+            grid.attach(row, i % columns, i // columns, 1, 1)
+        panel.add(grid)
+        window.add(panel)
+        panel.show_all()
+        size = panel.get_preferred_size().natural_size
+        spaces = json.loads(subprocess.check_output(["i3-msg", "-r", "-t", "get_workspaces"]))
+        rect = next(space["rect"] for space in spaces if space["focused"])
+        window.resize(size.width, size.height)
+        window.show()
+        window.move(*position(rect, size.width, size.height))
+
+    # i3 owns all input and actions. Only listen for mode transitions.
+    pending = None
+    def change(name):
+        nonlocal pending
+        if pending:
+            GLib.source_remove(pending)
+            pending = None
+        if name == "default":
+            window.hide()
+            return
+        page = menus(MODES.read_text()).get(name)
+        if not page:
+            window.hide()
+            return
+
+        def reveal():
+            nonlocal pending
+            pending = None
+            show(*page)
+            return False
+
+        if window.is_visible():
+            reveal()
+        else:
+            # A fast, memorised sequence need never flash the popup.
+            pending = GLib.timeout_add(130, reveal)
+
+    stream = subprocess.Popen(["i3-msg", "-m", "-r", "-t", "subscribe", '["mode"]'],
+                              stdout=subprocess.PIPE)
+    buffer = b""
+    def receive(fd, condition):
+        nonlocal buffer
+        data = os.read(fd, 65536)
+        if not data:
+            Gtk.main_quit()
+            return False
+        buffer += data
+        while b"\n" in buffer:
+            line, buffer = buffer.split(b"\n", 1)
+            event = json.loads(line)
+            if "change" in event:
+                change(event["change"])
+        return True
+
+    GLib.io_add_watch(stream.stdout.fileno(), GLib.IO_IN | GLib.IO_HUP, receive)
+    try:
+        Gtk.main()
+    finally:
+        stream.terminate()
+        stream.wait()
+
+
+if __name__ == "__main__":
+    # A reload starts exec_always again. Keep one observer per i3 socket.
+    socket = subprocess.check_output(["i3", "--get-socketpath"], text=True).strip()
+    with open(socket + ".which-key.lock", "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit(0)
+        run()

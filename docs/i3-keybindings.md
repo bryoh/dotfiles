@@ -1,10 +1,13 @@
 # i3 keybindings
 
-Press **Alt+/** or **Super+/**, release both keys, then follow the hints in i3bar. For example, `Alt+/` → `T` → `U` opens URxvt with tmux. **Esc** leaves any menu. **Backspace** goes up one level.
+**Tap and release left Alt** to see your next keys above i3bar. Try `Alt` → `A` → `B` for your browser or `Alt` → `T` → `U` for URxvt with tmux. Press **Backspace** to go up a level or **Esc** to close the menu.
+
+![The shortcut popup showing the nine i3 categories](i3-which-key.png)
 
 - `+` means hold the keys together. `→` means release the previous keys before continuing.
 - **Super** is the Windows key. Letters are lowercase unless the shortcut says **Shift**.
-- **After Alt+/** shows the remaining keys. The same sequences work after `Super+/`.
+- **After Alt+/** shows the remaining keys. Tapping left Alt, `Alt+/` and `Super+/` all open the same menu.
+- Hold Alt for ordinary shortcuts such as `Alt+Enter`. A tap on its own must be shorter than 250 ms. You can type the next key immediately, even before the popup appears.
 - **Alt+F1** opens the shorter terminal guide. Use `/` to search, `n` for the next match and `Q` to close it.
 
 ## Guided menu
@@ -20,8 +23,10 @@ Press **Alt+/** or **Super+/**, release both keys, then follow the hints in i3ba
 | `G` | [Gaps](#gaps) | Change inner or outer spacing |
 | `X` | [Display](#display) | Choose a resolution for this login |
 | `S` | [Session](#session) | Lock, log out, restart or shut down |
-| `F1` | [Shortcut guide](../i3/.config/i3/keys.txt) | Open the searchable terminal guide |
+| `F1` or `?` | [Shortcut guide](../i3/.config/i3/keys.txt) | Open the searchable terminal guide |
 | `Esc` | Default mode | Cancel |
+
+The [popup](../i3/.config/i3/which-key) reads [modes.conf](../i3/.config/i3/modes.conf) and follows i3's active mode. When adding a binding, give it a matching `key label` in the mode name, with two spaces between pairs. Both the popup and i3bar use those hints. On Manjaro the popup uses GTK 3 and Python GObject. [xcape](https://man.archlinux.org/man/xcape.1.en) maps a short left Alt tap to `Super+/` at login.
 
 ## Apps and terminals
 
@@ -43,7 +48,7 @@ Both tmux launchers attach to the session named `main`, creating it if needed.
 
 ### Keyboard links and jumps inside tmux
 
-Press and release `]` first. The [shared tmux shortcuts](../tmux/.tmux.conf) work in either terminal.
+Press and release `]` and pause for half a second to see common next keys. Press a key to run its action, `Space` to browse groups, or `Esc` to cancel. You can type any [shared tmux shortcut](../tmux/.tmux.conf) immediately in either terminal. Press `]` twice to type a literal bracket.
 
 Press `]` → `?` to search by shortcut, group or action. Try `flash`, `URL` or `panes`. Use the arrow keys to move. `Enter` shows the selected shortcut in the status bar for six seconds without running it. `Esc` closes the menu. Sequences starting with `]` → `[` use copy mode. Shortcuts in the **Direct** group work without the prefix.
 

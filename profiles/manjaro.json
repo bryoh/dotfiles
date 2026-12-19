@@ -5,6 +5,7 @@
       ".config/i3/config",
       ".config/i3/bar.conf",
       ".config/i3/workspace-icons",
+      ".config/i3/which-key",
       ".config/i3/status",
       ".config/i3/status.toml",
       ".config/i3/bindings.conf",

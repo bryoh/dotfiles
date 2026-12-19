@@ -62,6 +62,9 @@ include rules.conf
 include bar.conf
 
 # Session startup
+# A short left Alt tap sends the existing Super+/ binding. Chords stay with i3.
+exec --no-startup-id env PATH="$PATH:$HOME/.local/bin" xcape -t 250 -e 'Alt_L=Super_L|slash'
+exec_always --no-startup-id ~/.config/i3/which-key
 $launch_picom
 exec_always --no-startup-id ~/.local/bin/wal-set --watch
 exec --no-startup-id /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1

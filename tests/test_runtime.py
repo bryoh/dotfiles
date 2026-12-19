@@ -102,6 +102,9 @@ class RuntimeTests(unittest.TestCase):
         self.addCleanup(self.command, "tmux", "kill-server")
         self.command("tmux", "source-file", self.home / ".tmux.conf")
         self.assertEqual(self.command("tmux", "show", "-gv", "prefix").strip(), "]")
+        status = self.command("tmux", "show", "-gv", "status-left")
+        self.assertIn("client_key_table", status)
+        self.assertIn("--which-key #{q:client_name}", status)
         self.assertEqual(self.command("tmux", "show", "-gv", "default-shell").strip(),
                          str(self.current / "bin/zsh"))
         for _ in range(80):

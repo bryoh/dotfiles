@@ -42,7 +42,8 @@
     "package": "tmux",
     "files": [
       ".tmux.conf",
-      ".config/tmux/keys"
+      ".config/tmux/keys",
+      ".config/tmux/which_key.py"
     ]
   },
   {

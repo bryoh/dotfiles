@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Search the active tmux shortcuts without executing the selected command."""
+"""Show prefix hints or search active shortcuts without executing a search result."""
 import os
 import re
 import shutil
@@ -86,6 +86,8 @@ DIRECTIONS = {"-L": "left", "-R": "right", "-U": "up", "-D": "down"}
 
 
 def describe(table, key, command):
+    if table == "prefix" and key == "Space" and command.startswith("display-menu"):
+        return "Browse which-key shortcut groups"
     focus = re.search(r"select-pane (-[LRUDl])", command)
     if focus:
         pane = "Vim or tmux pane" if table == "root" else "pane"
@@ -120,6 +122,8 @@ def shortcuts():
                 group, rank = order.get("[" + key, ("Copy mode", 100))
             elif re.fullmatch("[CMS]-(Up|Down|Left|Right)", key):
                 group, rank = "Panes", 100
+            elif key == "Space" and command.startswith("display-menu"):
+                group, rank = "Tmux", 0
             else:
                 group, rank = order.get(key, ("Tmux", 100))
             keys = (sequence + " " + key_name(key)).strip()
@@ -163,4 +167,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--which-key"]:
+        from which_key import suggest
+        suggest(sys.argv[2])
+    elif sys.argv[1:] == ["--popup"]:
+        from which_key import popup
+        popup(os.environ["KEYS_CLIENT"], bindings, key_name)
+    else:
+        main()
