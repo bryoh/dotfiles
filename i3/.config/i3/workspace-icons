@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Feed i3bar numbered buttons with icons for the apps on each workspace."""
+
+from html import escape
+import json
+import subprocess
+import sys
+
+# WM_CLASS aliases, Simple Icons 12.4 glyph and tint on an inactive workspace.
+# The font under fonts/.fonts contains just the brand glyphs listed here.
+BRANDS = [
+    ("google-chrome google-chrome-stable chromium chromium-browser", "\uee62", "#8AB4F8"),
+    ("firefox firefox-esr firefoxdeveloperedition", "\uedbb", "#FFAC68"),
+    ("brave-browser brave-browser-stable", "\ueb9d", "#FF9067"),
+    ("microsoft-edge microsoft-edge-stable", "\uf0c6", "#69D3EC"),
+    ("vivaldi-stable vivaldi", "\uf5bc", "#FF8389"),
+    ("chatgpt openai codex", "\uf19d", "#74DBBA"),
+    ("code code-oss code-insiders", "\uf5b6", "#77C5FF"),
+    ("vscodium", "\uf5ce", "#86BBFE"),
+    ("nvim neovim neovide", "\uf135", "#99D77F"),
+    ("gvim vim", "\uf5aa", "#99D77F"),
+    ("sublime_text sublime-text", "\uf483", "#FFBC6C"),
+    ("jetbrains-pycharm jetbrains-pycharm-ce", "\uf2b5", "#ACDE7F"),
+    ("obsidian", "\uf186", "#B7A1F9"),
+    ("slack", "\uf3f3", "#EDB1D8"),
+    ("discord discordcanary discordptb", "\uecf3", "#A5AEFF"),
+    ("telegramdesktop telegram org.telegram.desktop", "\uf4c9", "#83D3FF"),
+    ("signal", "\uf3db", "#96BAFF"),
+    ("skype skypeforlinux", "\uf3f0", "#8AD5FF"),
+    ("gitter", "\uee3a", "#FF91B0"),
+    ("zoom", "\uf684", "#96BAFF"),
+    ("thunderbird", "\uf4f3", "#83C6FF"),
+    ("spotify", "\uf439", "#78DF9D"),
+    ("mpv", "\uf10a", "#C5A8F4"),
+    ("vlc", "\uf5c2", "#FFC486"),
+    ("steam", "\uf461", "#B3D8FF"),
+    ("gimp gimp-2.10 gimp-3.0", "\uee26", "#F2CC9D"),
+    ("inkscape org.inkscape.inkscape", "\uef48", "#D6E0E7"),
+    ("blender", "\ueb79", "#FFAD6D"),
+    ("libreoffice-writer", "\uf023", "#89BFFF"),
+    ("libreoffice-calc", "\uf01f", "#8CCD91"),
+    ("libreoffice-impress", "\uf021", "#FFAB80"),
+    ("virtualbox virtualboxvm virtualbox-machine", "\uf5b0", "#A6C8ED"),
+    ("keepassxc", "\uefbb", "#99D77F"),
+]
+
+# Native desktop tools use the FontAwesome font already used by the status line.
+TOOLS = [
+    ("urxvt rxvt xterm xfce4-terminal alacritty kitty wezterm org.wezfurlong.wezterm "
+     "org.gnome.terminal gnome-terminal gnome-terminal-server konsole st ghostty com.mitchellh.ghostty",
+     "\uf120", "#FFD090"),
+    ("thunar pcmanfm nautilus org.gnome.nautilus dolphin", "\uf07c", "#F4CE89"),
+    ("mousepad gedit org.gnome.texteditor", "\uf040", "#A8CDE5"),
+    ("zathura evince atril org.pwmt.zathura", "\uf1c1", "#FFA29B"),
+    ("feh ristretto eog", "\uf03e", "#BBDFA1"),
+    ("rhythmbox", "\uf001", "#FFACCE"),
+    ("alsamixer pavucontrol", "\uf028", "#98D0DD"),
+    ("xfce4-clipman-history copyq", "\uf0ea", "#96D5D1"),
+    ("galculator", "\uf1ec", "#F2CC9D"),
+    ("pamac-manager", "\uf187", "#87D9BF"),
+]
+
+ICONS = {alias: (font, glyph, color)
+         for font, entries in (("Workspace Icons", BRANDS), ("FontAwesome", TOOLS))
+         for names, glyph, color in entries for alias in names.split()}
+
+
+def windows(node):
+    """Walk tiled and floating containers, including nested tabs and stacks."""
+    if node.get("window"):
+        yield node
+    for child in node.get("nodes", []) + node.get("floating_nodes", []):
+        yield from windows(child)
+
+
+def app_icon(node):
+    props = node.get("window_properties") or {}
+    names = [str(props.get(key) or "").casefold() for key in ("class", "instance")]
+    for name in names:
+        if name in ICONS:
+            return ICONS[name]
+    # Unknown applications get an initial. Never display titles or file paths.
+    initial = next((c for c in names[0] or names[1] if c.isascii() and c.isalnum()), None)
+    if initial:
+        return "SFNS Display", initial.upper(), "#BFD1DB"
+    return "FontAwesome", "\uf2d0", "#BFD1DB"
+
+
+def label(ws, apps):
+    number = ws["num"]
+    if number < 0:
+        return escape(ws["name"])
+    text = f"<b>{number}</b>"
+    icons = list(dict.fromkeys(app_icon(window) for window in apps))
+    if not icons and ":" in ws["name"]:
+        # Preserve the configured hints on workspaces 9 and 10 when empty.
+        return text + "  " + escape(ws["name"].split(":", 1)[1])
+    for font, glyph, color in icons[:3]:
+        tint = "" if ws["focused"] or ws["urgent"] else f' foreground="{color}"'
+        # The logo font draws its entire square above the baseline.
+        align = ' rise="-1.5pt"' if font == "Workspace Icons" else ""
+        text += f'  <span font_family="{font}"{tint}{align}>{glyph}</span>'
+    if len(icons) > 3:
+        text += f" <small>+{len(icons) - 3}</small>"
+    return text
+
+
+def buttons(workspaces, tree):
+    spaces = {ws["id"]: ws for output in tree["nodes"] for content in output["nodes"]
+              for ws in content.get("nodes", []) if ws["type"] == "workspace"}
+    for ws in workspaces:
+        # Keep the original ID and output. i3bar uses the ID for mouse clicks.
+        ws["name"] = label(ws, windows(spaces.get(ws["id"], {})))
+    return workspaces
+
+
+def snapshot():
+    def query(kind):
+        return json.loads(subprocess.check_output(["i3-msg", "-r", "-t", kind]))
+
+    return json.dumps(buttons(query("get_workspaces"), query("get_tree")), ensure_ascii=False)
+
+
+def main():
+    if sys.argv[1:] == ["--once"]:
+        print(snapshot())
+        return
+    events = ["i3-msg", "-m", "-r", "-t", "subscribe", '["workspace","window","output"]']
+    with subprocess.Popen(events, stdout=subprocess.PIPE) as subscription:
+        try:
+            last = snapshot()
+            print(last, flush=True)
+            for line in subscription.stdout:
+                event = json.loads(line)
+                # Title and focus changes within one workspace don't affect its apps.
+                if "container" in event and event["change"] not in ("new", "close", "move", "floating", "urgent"):
+                    continue
+                current = snapshot()
+                if current != last:
+                    print(current, flush=True)
+                    last = current
+        finally:
+            subscription.terminate()
+
+
+if __name__ == "__main__":
+    main()

@@ -105,6 +105,12 @@ Use the same directions to focus a neighbouring container or move the current on
 
 ## Workspaces
 
+![Workspace 1 with a terminal selected, Chrome on 2 and 4, and ChatGPT on 3](i3-workspaces.png)
+
+The bottom bar shows each workspace number alongside its app icons. The teal button is the focused workspace. Click any button to switch. The icons follow windows as they move, including floating windows. Repeated icons appear once, and `+N` counts additional icons beyond the first three.
+
+The [workspace helper](../i3/.config/i3/workspace-icons) reads the window class and instance from i3. Browser windows show the browser logo across all tabs. Unrecognised apps get an initial. Labels change only in the bar, so workspace names and app assignments stay the same.
+
 **Alt+Shift+number follows the window. Super+Shift+number stays behind.** Each range means press one digit. For workspace 10 use `Super+0`. `Alt+0` opens the session menu.
 
 | Direct shortcut | Action |
@@ -195,12 +201,16 @@ Use `Esc` to cancel or `Backspace` for the guided menu. Some apps need reopening
 
 ## Desktop and i3
 
+[Picom](../manjaro/.config/picom/picom.conf) starts with i3. URxvt and XFCE Terminal use 88% opacity and Rofi uses 90%. The [bar](../i3/.config/i3/bar.conf) has an 80% opaque background with solid text and icons. Chrome keeps its usual appearance.
+
+To reduce CPU use on Hyper-V, [wal-set](../manjaro/.local/bin/wal-set) caches a blurred copy of the current wallpaper. It covers the whole background, including gaps, while the active workspace has a tiled terminal. Switching to a workspace without one restores the sharp wallpaper. Floating terminals and Rofi blur the windows underneath them in real time. The cache uses ImageMagick, and the workspace watcher uses `jq` and `flock`.
+
 | Direct shortcut | Action |
 | --- | --- |
 | `Alt+M` | Switch i3bar between docked and auto-hide. Hold Alt to reveal it |
 | `Alt+Shift+W` | Pick a random wallpaper from `~/Pictures` and update the colour palette |
-| `Alt+Ctrl+T` | Start the Picom compositor |
-| `Alt+T` | Stop Picom |
+| `Alt+Ctrl+T` | Start Picom to restore translucency and blur |
+| `Alt+T` | Stop Picom to turn off desktop effects for this session |
 | `Alt+Shift+C`, `Super+Shift+C` | Reload the i3 configuration |
 | `Alt+Shift+R`, `Super+Shift+R` | Restart i3 in place, keeping applications open |
 

@@ -4,6 +4,7 @@
     "files": [
       ".config/i3/config",
       ".config/i3/bar.conf",
+      ".config/i3/workspace-icons",
       ".config/i3/status",
       ".config/i3/status.toml",
       ".config/i3/bindings.conf",
@@ -81,6 +82,7 @@
     "target": ".local/share/fonts/dotfiles",
     "files": [
       "PowerlineSymbols.otf",
+      "WorkspaceIcons.ttf",
       "System San Francisco Display Bold.ttf",
       "System San Francisco Display Regular.ttf",
       "System San Francisco Display Thin.ttf",

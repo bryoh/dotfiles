@@ -3,6 +3,46 @@
 set -eu
 backgrounds=$HOME/.local/share/backgrounds
 default=$backgrounds/manjaro.jpg
+state=${XDG_RUNTIME_DIR:-"$HOME/.cache"}/i3-wallpaper
+mkdir -p "$state"
+
+# Keep the normal wallpaper visible on empty workspaces. Ignore window title
+# and focus changes within a workspace, which are frequent in a terminal.
+if [[ ${1:-} == --watch ]]; then
+    exec 9>"$state/watcher.lock"
+    flock -n 9 || exit 0
+    "$0" --refresh || :
+    i3-msg -m -r -t subscribe '["workspace","window"]' |
+        jq --unbuffered -c 'select(.success or .current or .change == "new" or
+            .change == "close" or .change == "move" or .change == "floating")' |
+        while read -r _; do "$0" --refresh || :; done
+    exit 0
+fi
+
+# A resolution change and a workspace change can arrive at the same time.
+exec 8>"$state/update.lock"
+flock 8
+case "${1:-}" in
+    --refresh|--clear)
+        [[ -f $state/source ]] || exit 0
+        target=source
+        if [[ $1 == --refresh ]] && command -v magick >/dev/null && pgrep -u "$UID" -x picom >/dev/null &&
+            i3-msg -t get_tree | jq -e 'any(.. | objects |
+                select(.type == "workspace" and any(.. | objects; .focused)) |
+                .nodes[]? | .. | objects;
+                .window_properties.class == "URxvt" or .window_properties.class == "Xfce4-terminal")' >/dev/null; then
+            target=blur.png
+        fi
+        [[ $(readlink "$state/active" || :) != "$target" ]] || exit 0
+        if [[ $target == blur.png && ! -s $state/blur.png ]]; then
+            magick "$state/source[0]" -blur 5x2.5 "$state/next.png"
+            mv "$state/next.png" "$state/blur.png"
+        fi
+        feh --no-fehbg --bg-fill "$state/$target"
+        ln -sfn "$target" "$state/active"
+        exit 0 ;;
+esac
+
 case "${1:-}" in
     --restore)
         resolution=$(xrandr --current | awk '/\*/ { print $1; exit }')
@@ -21,6 +61,11 @@ esac
 test -f "$image"
 if [[ $1 != --restore ]]; then wal -n -s -e -q -i "$image"; fi
 feh --no-fehbg --bg-fill "$image"
+ln -sfn "$(realpath -- "$image")" "$state/source"
+ln -sfn source "$state/active"
+rm -f -- "$state/blur.png"
+flock -u 8
+if [[ -S $(i3 --get-socketpath 2>/dev/null) ]]; then "$0" --refresh; fi
 if [[ -f $HOME/.cache/wal/colors.Xresources ]]; then xrdb -merge "$HOME/.cache/wal/colors.Xresources"; fi
 if [[ $1 != --restore ]]; then
     if tmux list-sessions >/dev/null 2>&1; then tmux source-file "$HOME/.tmux.conf"; fi

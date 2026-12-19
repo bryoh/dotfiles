@@ -73,7 +73,7 @@ URxvt.depth:                      32
 URxvt*scrollBar:                  false
 URxvt*mouseWheelScrollPage:       false
 URxvt*cursorBlink:                true
-URxvt*background:                 black
+URxvt*background:                 #222D31
 URxvt*foreground:                 grey
 URxvt*saveLines:                  5000
 

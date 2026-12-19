@@ -48,6 +48,7 @@ set $launch_keys exec --no-startup-id xfce4-terminal --disable-server --title="i
 set $launch_browser exec --no-startup-id gtk-launch "$(xdg-settings get default-web-browser)"
 set $launch_ranger exec --no-startup-id xfce4-terminal --disable-server --execute ranger
 set $launch_lock exec --no-startup-id ~/.config/i3/lock
+set $launch_picom exec --no-startup-id picom -b --config ~/.config/picom/picom.conf && ~/.local/bin/wal-set --refresh
 set $snip exec --no-startup-id xfce4-screenshooter --region --clipboard
 set $edit_snip exec --no-startup-id ~/.config/i3/snip-edit
 
@@ -61,6 +62,8 @@ include rules.conf
 include bar.conf
 
 # Session startup
+$launch_picom
+exec_always --no-startup-id ~/.local/bin/wal-set --watch
 exec --no-startup-id /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
 exec --no-startup-id nm-applet
 exec --no-startup-id xss-lock --transfer-sleep-lock -- ~/.config/i3/lock

@@ -58,7 +58,7 @@ Desktop and session
   Shift+G, then I or O       Inner or outer gaps. + / - / 0 to adjust or clear
                              Hold Shift while adjusting for all workspaces
   M / Shift+W                Toggle i3bar / wallpaper and palette
-  Ctrl+T / T                 Start / stop Picom
+  Ctrl+T / T                 Enable / disable Picom blur and translucency
   Shift+Q / Shift+X          Close a window / pick a client to kill
   Shift+C / Shift+R          Reload / restart i3
   Esc / 0 / Shift+E          Lock / session menu / confirm logout

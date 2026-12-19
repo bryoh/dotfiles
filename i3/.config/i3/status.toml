@@ -30,24 +30,24 @@ info_type = "available"
 alert_unit = "GB"
 warning = 10.0
 alert = 5.0
-format = " $available.eng(w:2) free "
+format = " <span foreground='#9CDAD1'></span>  $available.eng(w:2) free "
 
 [[block]]
 block = "memory"
-format = " RAM  $mem_used_percents.eng(w:2) "
+format = " <span foreground='#9CDAD1'></span>  RAM $mem_used_percents.eng(w:2) "
 
 [[block]]
 block = "keyboard_layout"
 driver = "setxkbmap"
 interval = 10
-format = " <span text_transform='uppercase'>$layout</span> "
+format = " <span foreground='#9CDAD1'></span>  <span text_transform='uppercase'>$layout</span> "
 
 # Click the clock for the ISO date and seconds.
 [[block]]
 block = "custom"
 cycle = ["date '+%a %d %b   %H:%M'", "date '+%F   %T'"]
 interval = 1
-format = " <b>$text</b> "
+format = " <span foreground='#9CDAD1'></span>  <b>$text</b> "
 
 # Click, scroll to choose, click to confirm. Right-click to cancel.
 [[block]]
