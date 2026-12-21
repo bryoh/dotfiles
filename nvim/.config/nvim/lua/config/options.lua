@@ -8,6 +8,8 @@ local fn = vim.fn -- invoke vim-functions in lua
 -- vim.g.editorconfig = false
 -- vim.g.mapleader = [[ ]]
 vim.g.maplocalleader = [[\]]
+-- Copilot draws inline suggestions. Blink still provides the completion menu.
+vim.g.ai_cmp = false
 
 -- Prefer the host clipboard in local tmux sessions, including WSL without X11.
 local wsl = vim.fn.has("wsl") == 1 or (vim.env.WSL_INTEROP or "") ~= "" or (vim.env.WSL_DISTRO_NAME or "") ~= ""

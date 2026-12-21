@@ -15,7 +15,7 @@ ICONS = {
     "$menu": "", "$apps_menu": "", "$terminal_menu": "",
     "$clipboard_menu": "", "$window_menu": "", "$layout_menu": "",
     "$resize_menu": "", "$gaps_menu": "", "$display_menu": "",
-    "$session_menu": "",
+    "$font_menu": "", "$session_menu": "",
 }
 KEYS = {"slash": "/", "Shift+slash": "?", "minus": "-", "plus": "+",
         "Left": "←", "Right": "→", "Up": "↑", "Down": "↓",
@@ -55,11 +55,13 @@ def menus(source):
         title = "Shortcuts" if mode == "$menu" else hints.pop(0)
         labels = dict(part.split(" ", 1) for part in hints if " " in part)
         items, controls = [], []
+        control_labels = {"Esc": "Close", "Backspace": "Back", "Enter": "Done", "F1": "Guide"}
+        if mode == "$font_menu":
+            control_labels.update(Enter="Apply", Esc="Cancel")
         for action, keys in actions.items():
             key = keys[0]
-            if key in ("Esc", "Backspace", "Enter", "F1"):
-                controls.append((keys, {"Esc": "Close", "Backspace": "Back",
-                                        "Enter": "Done", "F1": "Guide"}[key]))
+            if key in control_labels:
+                controls.append((keys, control_labels[key]))
                 continue
             destination = re.match(r'mode "(\$\w+)"', action)
             icon = ICONS.get(destination[1], "") if destination else ""
@@ -88,15 +90,21 @@ window { background: transparent; }
   min-width: 568px;
 }
 #panel.solid { background: #1c272c; border-radius: 0; }
-#panel label { color: #eef4f4; font: 12pt "SFNS Display"; }
+#panel.fonts { min-width: 624px; }
+#panel label { color: #eef4f4; font: 12pt "UI_FONT"; }
 #panel .heading { font-weight: bold; font-size: 14pt; }
+#panel .sample { font: 17pt "PREVIEW_FONT", "MesloLGS Nerd Font Mono"; }
+#panel .code { font-size: 13pt; color: #b7cacc; }
+#panel .tab { border-bottom: 2px solid #394d53; padding: 0 10px 9px; }
+#panel .active { border-color: #1abb9b; }
+#panel .active label { color: #92f2da; font-weight: bold; }
 #panel .icon { color: #9cdad1; font: 12pt FontAwesome; min-width: 20px; }
 #panel .symbol { color: #1abb9b; font: 15pt FontAwesome; }
 #panel .key {
   color: #92f2da;
   background: #214941;
   border: 1px solid #35675e;
-  font: bold 11pt "SFNS Display";
+  font: bold 11pt "UI_FONT";
   padding: 3px 7px;
   min-width: 15px;
   border-radius: 5px;
@@ -118,6 +126,7 @@ def run():
     gi.require_version("Gdk", "3.0")
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gdk, GLib, Gtk
+    from font_picker import FontPicker, installed_fonts
 
     Gdk.set_program_class("I3WhichKey")
     window = Gtk.Window(type=Gtk.WindowType.POPUP)
@@ -130,7 +139,11 @@ def run():
         window.set_visual(visual)
     window.connect("realize", lambda w: w.get_window().set_pass_through(True))
     provider = Gtk.CssProvider()
-    provider.load_from_data(CSS)
+    picker = FontPicker(*installed_fonts())
+    try:
+        picker.restore()
+    except (OSError, subprocess.CalledProcessError) as error:
+        subprocess.run(["notify-send", "Font settings", str(error)])
     Gtk.StyleContext.add_provider_for_screen(screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     def label(box, text, classes=""):
@@ -142,8 +155,14 @@ def run():
     def show(title, icon, items, controls):
         if window.get_child():
             window.get_child().destroy()
+        preview = title == "Fonts"
+        fonts = picker.active
+        ui = fonts.preview if preview and fonts is picker.desktop else picker.desktop.current
+        provider.load_from_data(CSS.replace(b"UI_FONT", ui.encode()).replace(b"PREVIEW_FONT", fonts.preview.encode()))
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=15)
         panel.set_name("panel")
+        if preview:
+            panel.get_style_context().add_class("fonts")
         if not screen.is_composited() or not visual:
             panel.get_style_context().add_class("solid")
         header = Gtk.Box(spacing=10)
@@ -158,8 +177,34 @@ def run():
             header.pack_start(group, False, False, 4)
         panel.add(header)
         panel.add(Gtk.Separator())
+        if preview:
+            tabs = Gtk.Box(spacing=12, homogeneous=True)
+            targets = (picker.desktop, picker.terminal, picker.system)
+            for (keys, _, name), target in zip(items, targets):
+                tab = Gtk.Box(spacing=10)
+                tab.get_style_context().add_class("tab")
+                if target is fonts:
+                    tab.get_style_context().add_class("active")
+                label(tab, keys[0], "key")
+                label(tab, name)
+                tabs.pack_start(tab, True, True, 0)
+            panel.add(tabs)
+            items = items[len(targets):]
+            details = Gtk.Box(spacing=12)
+            label(details, fonts.preview, "heading")
+            if fonts.preview == fonts.current:
+                label(details, "Current", "key small")
+            details.pack_start(Gtk.Box(), True, True, 0)
+            label(details, f"{fonts.choices.index(fonts.preview) + 1} / {len(fonts.choices)}", "hint")
+            panel.add(details)
+            label(panel, "The quick brown fox   ·   0O 1Il   23456789", "sample")
+            if fonts is picker.system:
+                label(panel, "App menus and document defaults for your account", "sample code")
+            else:
+                label(panel, "  ~/work    main     fn(x) => { x != 0 }   ", "sample code")
+            panel.add(Gtk.Separator())
         grid = Gtk.Grid(column_spacing=38, row_spacing=12, column_homogeneous=True)
-        columns = 3 if len(items) >= 6 and len(items) != 8 else 2
+        columns = 3 if preview or len(items) in (6, 9) else 2
         for i, (keys, symbol, description) in enumerate(items):
             row = Gtk.Box(spacing=10)
             for key in keys:
@@ -178,10 +223,12 @@ def run():
         window.show()
         window.move(*position(rect, size.width, size.height))
 
-    # i3 owns all input and actions. Only listen for mode transitions.
+    # i3 owns the keyboard. The font menu also emits binding events for
+    # previews, without leaving the mode or restarting i3 between steps.
     pending = None
+    page = None
     def change(name):
-        nonlocal pending
+        nonlocal pending, page
         if pending:
             GLib.source_remove(pending)
             pending = None
@@ -192,6 +239,8 @@ def run():
         if not page:
             window.hide()
             return
+        if page[0] == "Fonts":
+            picker.select(picker.desktop)
 
         def reveal():
             nonlocal pending
@@ -205,7 +254,33 @@ def run():
             # A fast, memorised sequence need never flash the popup.
             pending = GLib.timeout_add(130, reveal)
 
-    stream = subprocess.Popen(["i3-msg", "-m", "-r", "-t", "subscribe", '["mode"]'],
+    def binding(command):
+        if not page or page[0] != "Fonts":
+            return
+        # The default-mode event precedes the binding event on Enter.
+        action = command.partition(",")[0]
+        if action == "nop font-apply":
+            try:
+                picker.apply()
+            except (OSError, subprocess.CalledProcessError) as error:
+                subprocess.run(["notify-send", "Font settings", str(error)])
+            return
+        if action == "nop font-desktop":
+            picker.select(picker.desktop)
+        elif action == "nop font-terminal":
+            picker.select(picker.terminal)
+        elif action == "nop font-system":
+            picker.select(picker.system)
+        elif action == "nop font-default":
+            picker.active.preview = picker.active.default
+        elif action in ("nop font-next", "nop font-previous"):
+            picker.active.cycle(1 if action == "nop font-next" else -1)
+        else:
+            return
+        if window.is_visible():
+            show(*page)
+
+    stream = subprocess.Popen(["i3-msg", "-m", "-r", "-t", "subscribe", '["mode","binding"]'],
                               stdout=subprocess.PIPE)
     buffer = b""
     def receive(fd, condition):
@@ -218,7 +293,9 @@ def run():
         while b"\n" in buffer:
             line, buffer = buffer.split(b"\n", 1)
             event = json.loads(line)
-            if "change" in event:
+            if "binding" in event:
+                binding(event["binding"]["command"])
+            elif "change" in event:
                 change(event["change"])
         return True
 

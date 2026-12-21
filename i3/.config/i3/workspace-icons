@@ -82,7 +82,7 @@ def app_icon(node):
     # Unknown applications get an initial. Never display titles or file paths.
     initial = next((c for c in names[0] or names[1] if c.isascii() and c.isalnum()), None)
     if initial:
-        return "SFNS Display", initial.upper(), "#BFD1DB"
+        return "i3 Desktop", initial.upper(), "#BFD1DB"
     return "FontAwesome", "\uf2d0", "#BFD1DB"
 
 

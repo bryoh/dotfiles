@@ -22,7 +22,7 @@ Use a home directory on the host filesystem. The first install needs network acc
 | --- | --- |
 | macOS | Install the Xcode command line tools and run `brew install python stow libevent utf8proc pkg-config bash gnu-sed` |
 | Debian or Ubuntu, including WSL | `sudo apt-get install build-essential bison pkg-config libevent-dev libncurses-dev ca-certificates curl git python3 stow tar xz-utils zsh` |
-| Manjaro | `sudo pacman -S --needed base-devel libevent ncurses curl git python stow tar xz zsh xclip xcape gtk3 python-gobject` |
+| Manjaro | `sudo pacman -S --needed base-devel libevent ncurses curl git python stow tar xz zsh xclip xcape gtk3 python-gobject fontconfig xfconf xorg-xrdb xfce4-terminal rxvt-unicode` |
 
 For **Intel macOS and ARM Linux**, install Crystal 1.19+ and Shards to build tmux-fingers unless the pinned version already exists on PATH or under `~/.tmux/plugins/tmux-fingers/bin`. Apple Silicon and x86 Linux use release binaries. Install a Nerd Font in the terminal emulator for the prompt icons.
 
@@ -102,7 +102,8 @@ The guide follows your workstation's prefix and uses the tmux status line to tri
 | Keys or command | Action |
 | --- | --- |
 | `] Space` | Browse nested tmux shortcut groups |
-| `] ?` | Search active tmux shortcuts |
+| `] Backspace` | Open Ranger above the current shell. Press `q` to close the split |
+| `] ?` | Search tmux shortcuts. Press `Enter` to run the selection or `Ctrl+R` for a reminder |
 | `] u` or `] g` | Open a labeled URL or copy a labeled match |
 | `] [ s` | Jump in copy mode with Flash |
 | `] G`, `git browse`, `git browse --all` | Browse the Git graph. Use `F2` then `Enter` for scope and `\|` for diff layout |
@@ -112,8 +113,17 @@ The guide follows your workstation's prefix and uses the tmux status line to tri
 
 [Desktop keybindings and Git browser controls](docs/i3-keybindings.md) include the Manjaro-only commands.
 
+### Ranger
+
+Press `f` to filter the current directory as you type. Press `Enter` to keep the filter, `Esc` to cancel, or `f` then `Enter` to clear it. Use `Ctrl+f` for a recursive jump and `Ctrl+e` or `Ctrl+y` to scroll the preview down or up three lines.
+
+In tmux, entering a directory in Ranger updates one idle Zsh pane in the same window. To choose a pane, mark it with `] m`. Otherwise Ranger prefers the active or last pane. It skips busy panes and leaves unfinished commands alone. Press `xs` to toggle sync or `xc` to sync once. After updating, start a fresh Zsh pane to load the directory widget.
+
+The shared profile links local adaptations of [ranger-fzf-filter](https://github.com/MuXiu1997/ranger-fzf-filter) and the directory sync feature of [ranger_tmux](https://github.com/joouha/ranger_tmux). The Zsh widget reads the directory from a tmux pane option and changes directory without typing a shell command.
+
 ## What stays local
 
+- On Manjaro, tap **left Alt** then **F** for the [font picker](docs/i3-keybindings.md#desktop-terminal-and-system-fonts). Choose **D** for i3, **T** for terminals or **S** for system app and document defaults. Preview with **J** and **K**, then press **Enter** to save for your account on this machine.
 - macOS uses Homebrew paths, `pbcopy`, `pbpaste` and `open`. WSL uses Windows folders, PowerShell and `wslview` or `explorer.exe`. Desktop Linux uses X11 or Wayland clipboard tools and `xdg-open`.
 - The default tmux prefix is `]` everywhere. To use another prefix on one machine, put these lines in `~/.config/dotfiles/local.tmux.conf`.
 

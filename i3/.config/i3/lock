@@ -62,7 +62,7 @@ args=()
 # Keep the locker's PID and the sleep inhibitor file descriptor from xss-lock.
 exec "$locker" --nofork --color=000000 "${args[@]}" \
     --clock --force-clock --time-str='%H:%M' --date-str='%A, %-d %B' \
-    --time-font='SFNS Display:style=Thin' --date-font='SFNS Display' \
+    --time-font='i3 Desktop:style=Thin' --date-font='i3 Desktop' \
     --time-color=fff4e2 --date-color=ebbb72 \
     --time-size="$((size*112/1000))" --date-size="$((size*21/1000))" \
     --time-pos='x+w*0.265:y+h*0.48' --date-pos='tx:y+h*0.57' \
@@ -73,6 +73,6 @@ exec "$locker" --nofork --color=000000 "${args[@]}" \
     --keyhl-color=fff4e2 --bshl-color=ff8873 \
     --verif-text='Checking…' --wrong-text='Try again' --noinput-text='' \
     --verif-pos='ix:y+h*0.835' --wrong-pos='ix:y+h*0.835' --modif-pos='ix:y+h*0.89' \
-    --verif-font='SFNS Display' --wrong-font='SFNS Display' \
+    --verif-font='i3 Desktop' --wrong-font='i3 Desktop' \
     --verif-size="$((size/60))" --wrong-size="$((size/60))" --modif-size="$((size/72))" \
     --verif-color=ebbb72 --wrong-color=ff8873 --modif-color=fff4e2

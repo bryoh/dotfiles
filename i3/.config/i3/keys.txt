@@ -2,16 +2,26 @@ Manjaro i3    •    / search    n next match    q close
 
 Tap left Alt, or press Alt+/ or Super+/ to see the next keys above i3bar.
   A Apps     T Tmux       C Clip/Snip  W Window     L Layout
-  R Resize   G Gaps       X Display    S Session    F1 or ? This guide
+  R Resize   G Gaps       X Display    F Fonts      S Session
+  F1 or ? opens this guide.
   Backspace goes up one level. Esc closes the menu.
   Try A then B for your default browser, or L then W for tabs.
   Resize and gaps stay open until Enter or Esc.
+
+Fonts    Tap left Alt, then F
+  D  Desktop (i3, Rofi, lock)    T  Terminal (XFCE, URxvt)
+  S  System (app menus and document defaults for your account)
+  J / Right / Tab  Next font      K / Left  Previous font
+  0  Preview default   Enter  Save this tab   Esc  Cancel
+  D and S default to SFNS Display. T defaults to MesloLGS Nerd Font Mono.
+  Reopen URxvt and any apps that still show the previous font.
 
 Terminals with tmux    Alt+/ then T
   X  XFCE Terminal (Alt+G)   U  URxvt
   Both join the same main session, creating it if needed.
   Press ] and pause for suggestions. Space opens groups. Esc cancels.
-  Press ] then ? to search tmux shortcuts. Enter shows a reminder.
+  Press ] then ? to search tmux shortcuts. Enter runs the selection.
+  Ctrl+R shows a reminder. Esc cancels. Try searching for flash.
   Inside tmux, press ] then u to open a link or ] then g to copy a
   URL, path or Git hash. Type the pink label. Esc cancels.
   Press ] then [ then s to search visible text and jump by label.

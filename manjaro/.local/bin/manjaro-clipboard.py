@@ -55,24 +55,28 @@ def client_identity(cert):
     return [v for fields in cert["subject"] for k, v in fields if k == "commonName"] == [HOST_CN]
 
 
-def ip_query(*args):
+def ip_query(device, *args):
     data = subprocess.check_output(
-        ["/usr/bin/ip", "-j", "-4", *args, "dev", "eth0"],
+        ["/usr/bin/ip", "-j", "-4", *args, "dev", device],
         stderr=subprocess.DEVNULL, timeout=1)
     return json.loads(data)
 
 
 def network():
-    """Use only eth0 and its on-link IPv4 default gateway. Never bind INADDR_ANY."""
+    """Use the paired Default Switch adapter and its on-link gateway only."""
     try:
-        routes = ip_query("route", "show", "default")
-        links = ip_query("address", "show")
+        paired = [p.parent.name for p in Path("/sys/class/net").glob("*/address")
+                  if p.read_text().strip().lower() == "00:15:5d:00:c4:00"]
+        if len(paired) != 1:
+            return None
+        routes = ip_query(paired[0], "route", "show", "default")
+        links = ip_query(paired[0], "address", "show")
         for route in sorted(routes, key=lambda r: r.get("metric", 0)):
             if "gateway" not in route or "linkdown" in route.get("flags", []):
                 continue
             host = ipaddress.IPv4Address(route["gateway"])
             for link in links:
-                if link["ifname"] != "eth0" or "UP" not in link.get("flags", []):
+                if link["ifname"] != paired[0] or "UP" not in link.get("flags", []):
                     continue
                 for addr in link.get("addr_info", []):
                     if addr.get("scope") != "global" or addr.get("family") != "inet":

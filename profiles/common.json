@@ -83,6 +83,12 @@
     "package": "i3",
     "files": [
       ".config/ranger/commands.py",
+      ".config/ranger/plugins/__init__.py",
+      ".config/ranger/plugins/ranger_fzf_filter/__init__.py",
+      ".config/ranger/plugins/ranger_fzf_filter/filter.py",
+      ".config/ranger/plugins/ranger_tmux/__init__.py",
+      ".config/ranger/plugins/ranger_tmux/cwd_sync.py",
+      ".config/ranger/plugins/ranger_tmux/util.py",
       ".config/ranger/scope.sh",
       ".config/ranger/rc.conf",
       ".config/ranger/rifle.conf"

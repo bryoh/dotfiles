@@ -181,6 +181,33 @@ map("n", "<localleader>ch", "<cmd>split | Telescope lsp_definitions<CR>", { desc
 -- GitHub Copilot
 --==============================================================================
 
+-- Toggle only inline completions. Chat and the authentication client stay available.
+local function copilot_suggestions(enabled)
+  local opts = require("copilot.config").suggestion
+  if opts.enabled == enabled then return end
+
+  local suggestion = require("copilot.suggestion")
+  local client = require("copilot.client").get()
+  local function update_keys(action)
+    for buf in pairs(client and client.attached_buffers or {}) do
+      action(buf)
+    end
+  end
+
+  -- Copilot only tears down its autocmds and mappings while enabled.
+  if not enabled then
+    suggestion.dismiss()
+    suggestion.teardown()
+    update_keys(suggestion.unset_keymap)
+  end
+  opts.enabled = enabled
+  opts.auto_trigger = enabled
+  if enabled then
+    suggestion.setup()
+    update_keys(suggestion.set_keymap)
+  end
+end
+
 map("n", "<localleader>a", "", { desc = "GitHub Copilot" })
-map("n", "<localleader>ad", "<cmd>Copilot disable<cr>", { desc = "Copilot: disable" })
-map("n", "<localleader>ae", "<cmd>Copilot enable<cr>", { desc = "Copilot: enable" })
+map("n", "<localleader>ad", function() copilot_suggestions(false) end, { desc = "Copilot: disable inline suggestions" })
+map("n", "<localleader>ae", function() copilot_suggestions(true) end, { desc = "Copilot: enable inline suggestions" })

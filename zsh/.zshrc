@@ -117,6 +117,23 @@ paste() { dot-clipboard paste }
 [[ $OSTYPE != linux* ]] || alias xclip='xclip -selection clipboard'
 alias downloads='cd "$HOME/Downloads"' documents='cd "$HOME/Documents"' nyamu='cd "$HOME"'
 dotfiles() { cd "$_dot_repo" }
+
+# Ranger sends a private key sequence to idle Zsh panes. Paths stay out of the input buffer.
+if [[ -n $TMUX && -n $TMUX_PANE && -o zle &&
+      $(tmux display-message -pt "$TMUX_PANE" '#{pane_pid}' 2>/dev/null) == $$ ]]; then
+  ranger-sync-directory() {
+    [[ $CONTEXT == start && -z $BUFFER && -z $PREBUFFER ]] || return 0
+    local directory
+    directory=$(tmux show-options -pqv -t "$TMUX_PANE" @ranger-directory) || return
+    if [[ $directory == /* && -d $directory && ! $directory -ef . ]]; then
+      builtin cd -- "$directory" && zle .accept-line
+    fi
+  }
+  zle -N ranger-sync-directory
+  bindkey '^[[99~' ranger-sync-directory
+  tmux set-option -pq -t "$TMUX_PANE" @ranger-zsh "$$"
+fi
+
 dot() {
   case "$1" in
     keys) DOT_ALIASES="${(Fok)aliases}" "$_dot_repo/dot" "$@" ;;

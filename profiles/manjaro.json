@@ -6,6 +6,7 @@
       ".config/i3/bar.conf",
       ".config/i3/workspace-icons",
       ".config/i3/which-key",
+      ".config/i3/font_picker.py",
       ".config/i3/status",
       ".config/i3/status.toml",
       ".config/i3/bindings.conf",

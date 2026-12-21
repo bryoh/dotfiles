@@ -25,6 +25,7 @@ require("lazy").setup({
   lockfile = vim.fn.stdpath("state") .. "/dotfiles-lazy-lock.json",
   spec = {
     { "LazyVim/LazyVim", import = "lazyvim.plugins", opts = { colorscheme = "vscode", news = { lazyvim = false, neovim = false } } },
+    { import = "lazyvim.plugins.extras.ai.copilot-chat" },
     { import = "lazyvim.plugins.extras.coding.mini-comment" },
     { import = "lazyvim.plugins.extras.test.core" },
     { import = "lazyvim.plugins.extras.util.mini-hipatterns" },
@@ -57,7 +58,6 @@ require("lazy").setup({
     { "windwp/nvim-ts-autotag", enabled = false },
     { "folke/tokyonight.nvim", enabled = false },
     { "catppuccin/nvim", name = "catppuccin", enabled = false },
-    { "folke/noice.nvim", enabled = false },
     { "folke/snacks.nvim", opts = { animate = { enabled = false }, explorer = { replace_netrw = false } } },
     { "nvim-mini/mini.comment", opts = { options = { custom_commentstring = function() return vim.bo.commentstring end } } },
   },

@@ -2,7 +2,7 @@
 
 **Tap and release left Alt** to see your next keys above i3bar. Try `Alt` → `A` → `B` for your browser or `Alt` → `T` → `U` for URxvt with tmux. Press **Backspace** to go up a level or **Esc** to close the menu.
 
-![The shortcut popup showing the nine i3 categories](i3-which-key.png)
+![The shortcut popup showing the ten i3 categories](i3-which-key.png)
 
 - `+` means hold the keys together. `→` means release the previous keys before continuing.
 - **Super** is the Windows key. Letters are lowercase unless the shortcut says **Shift**.
@@ -22,6 +22,7 @@
 | `R` | [Resize](#resize) | Adjust width and height repeatedly |
 | `G` | [Gaps](#gaps) | Change inner or outer spacing |
 | `X` | [Display](#display) | Choose a resolution for this login |
+| `F` | [Fonts](#desktop-terminal-and-system-fonts) | Choose desktop, terminal and system fonts independently |
 | `S` | [Session](#session) | Lock, log out, restart or shut down |
 | `F1` or `?` | [Shortcut guide](../i3/.config/i3/keys.txt) | Open the searchable terminal guide |
 | `Esc` | Default mode | Cancel |
@@ -50,7 +51,9 @@ Both tmux launchers attach to the session named `main`, creating it if needed.
 
 Press and release `]` and pause for half a second to see common next keys. Press a key to run its action, `Space` to browse groups, or `Esc` to cancel. You can type any [shared tmux shortcut](../tmux/.tmux.conf) immediately in either terminal. Press `]` twice to type a literal bracket.
 
-Press `]` → `?` to search by shortcut, group or action. Try `flash`, `URL` or `panes`. Use the arrow keys to move. `Enter` shows the selected shortcut in the status bar for six seconds without running it. `Esc` closes the menu. Sequences starting with `]` → `[` use copy mode. Shortcuts in the **Direct** group work without the prefix.
+Press `]` → `?` to search by shortcut, group or action. Use the arrow keys to move and press `Enter` to run the selection. Try searching for `flash` and pressing `Enter` to start a Flash jump. The picker enters copy mode for you.
+
+Press `Ctrl+R` to show the shortcut in the status bar for six seconds without running it, or `Esc` to cancel. Mouse gestures only show reminders. Sequences starting with `]` → `[` use copy mode. Shortcuts in the **Direct** group work without the prefix.
 
 | Sequence | Action |
 | --- | --- |
@@ -203,6 +206,31 @@ Enter with `Alt+X`, `Super+X`, `Ctrl+Alt+X` or `Alt+/ → X`. Select a number to
 Login and display changes load the matching [wallpaper](../i3-wallpapers/) by filename, such as `i3-1680x1050.png`. Run `wal-set --restore` to reapply it after a manual wallpaper change. If the image is missing, the last Pywal selection or the default wallpaper is used.
 
 Use `Esc` to cancel or `Backspace` for the guided menu. Some apps need reopening to pick up the new text size.
+
+## Desktop, terminal and system fonts
+
+Tap and release **left Alt**, then press **F**. The picker opens on **Desktop**. Press **S** for the system font or **T** for fixed-width terminal fonts. For example, **left Alt → F → S → J → Enter** applies the next font to apps and documents for your account.
+
+![System font preview and cycling controls](i3-system-fonts.png)
+
+| After Alt+/ | Action |
+| --- | --- |
+| `F → D` | Browse [desktop fonts](i3-fonts.png) for i3 titles, i3bar, the shortcut popup, Rofi and the lock screen |
+| `F → T` | Browse [fixed-width fonts](i3-terminal-fonts.png) for XFCE Terminal and URxvt |
+| `F → S` | Browse system fonts for app menus, dialogs and document defaults |
+| `F → J`, `→` or `Tab` | Preview the next font |
+| `F → K` or `←` | Preview the previous font |
+| `F → 0` | Preview the default font for the active tab |
+| `F → Enter` | Apply and save the font for the active tab |
+| `F → Esc` or `Backspace` | Discard the preview and close or return to the main menu |
+
+Each list wraps. **Current** marks the saved choice. Changing tabs discards an unsaved preview. Use **0** then **Enter** to restore **SFNS Display** on Desktop or System, or **MesloLGS Nerd Font Mono** on Terminal.
+
+**System** starts with the font previously used by Desktop. Press **Enter** to apply it to GTK, Fontconfig's default UI and sans-serif families, the general font in qt5ct, and the interface and document fonts in GSettings where available. Apps that cache fonts may need reopening. Apps, websites and documents with an explicit typeface can keep it.
+
+**Terminal** updates open XFCE Terminal windows. Open a new URxvt window to see the change. Programs inside the terminal, including tmux, Zsh, Neovim and LazyGit, inherit its font. Meslo supplies missing prompt and editor symbols. Workspace logos keep their icon fonts.
+
+Selections stay in your account on this Manjaro machine. The picker saves the system choice in `~/.config/dotfiles/system-font` alongside the i3, Rofi, Fontconfig and URxvt overrides. Other accounts and workstations are unaffected.
 
 ## Desktop and i3
 

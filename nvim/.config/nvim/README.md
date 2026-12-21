@@ -2,11 +2,28 @@
 
 All hosts use LazyVim with Blink and Snacks. Run `./stow-dotfiles` at the repository root to install or repair the pinned versions. See the [setup and migration guide](../../../README.md) and the [plugin lock](../../../tools/plugins.lock.json).
 
+## Noice message history
+
+For a traceback from `:!python3 %`, press `Space s n a` in Normal mode. This opens all messages from the current session, including shell output that the default history filter skips. Press `q` to close the split.
+
+The [LazyVim Noice shortcuts](https://www.lazyvim.org/plugins/ui#noicenvim) also include the following.
+
+| Keys | Action |
+| --- | --- |
+| `Space s n h` | Open message history |
+| `Space s n l` | Show the last message |
+| `Space s n t` | Search message history |
+| `Space s n d` | Dismiss notifications |
+| `Shift+Enter` | Redirect command-line output to a popup |
+| `Ctrl+f` / `Ctrl+b` | Scroll LSP documentation forward or backward |
+
 ## GitHub Copilot
 
-Run `./stow-dotfiles` to install the pinned Node.js runtime for Copilot. The plugin uses it directly, so switching Node versions for a project leaves Copilot unaffected.
+Run `./stow-dotfiles` to install Copilot Chat and the pinned Node.js runtime for the Copilot client. On a new machine, sign in once with `:Copilot auth` and check `:Copilot status`.
 
-On each machine, open Neovim and run `:Copilot auth`. Follow the GitHub sign-in prompt in your browser, then run `:Copilot status`. Use `\ae` to enable suggestions and `\ad` to disable them.
+Press `Space a a` to toggle Chat, or run `:CopilotChat`. Send a prompt with `Ctrl+s` in insert mode. Use `Space a q` for a quick question, `Space a p` to choose a prompt, and `Space a x` to clear the conversation.
+
+Inline suggestions start **off** in every Neovim session. Use `\ae` to enable them for the session and `\ad` to turn them off again. Chat stays available either way. In code, Markdown and YAML, `Tab` prioritizes snippet jumps, then visible Copilot suggestions, then indentation. Use `Ctrl+y` to accept a Blink menu item.
 
 ## Search and replace sidebar
 

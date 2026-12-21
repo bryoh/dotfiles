@@ -1,5 +1,9 @@
 {
   "nvim": {
+    "CopilotC-Nvim/CopilotChat.nvim": {
+      "commit": "2b7da97d655416462d4d5c38d0eb1f1eacc900a2",
+      "sha256": "ee3c6c3a0ce6af1e78d0688fcffc7968b06863670375b9f896eae5b1a3b5f4b4"
+    },
     "HakonHarnes/img-clip.nvim": {
       "commit": "b6ddfb97b5600d99afe3452d707444afda658aca",
       "sha256": "ef29edca69994d3f2d9c65de8628b43a08fa5d4687ae821dff66bc586085952c"
@@ -55,6 +59,10 @@
     "folke/lazydev.nvim": {
       "commit": "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d",
       "sha256": "4985ace2e10d3558f4e7644bfbe433b5ac95fade1115c0f0846ff72d053d7149"
+    },
+    "folke/noice.nvim": {
+      "commit": "7bfd942445fb63089b59f97ca487d605e715f155",
+      "sha256": "a153138f4c2229f92164df5392242c53ec13aff85290f39e3211c10e50a10dbe"
     },
     "folke/persistence.nvim": {
       "commit": "b20b2a7887bd39c1a356980b45e03250f3dce49c",
@@ -197,8 +205,8 @@
       "sha256": "b8270b24ac931a582105ad15d0f0151d27f235896ad18b9e9a7ec165d4ba0a12"
     },
     "stevearc/aerial.nvim": {
-      "commit": "2f9fb98946b915c327e6d918508af53d59d9952a",
-      "sha256": "fa96cf324e7377fb7d92f0bcd944a0fe69e47b635acaba3973beccee661b60dd"
+      "commit": "c5e56945d9703f7079ccff484b35d0e4c231dd6c",
+      "sha256": "2197484ac1cff8cdf916fae5eebf1ab4a7962eaa1e762387b2bdcac87a3352b0"
     },
     "stevearc/conform.nvim": {
       "commit": "d016443b1275c990cb7b278777e1129ee403191f",

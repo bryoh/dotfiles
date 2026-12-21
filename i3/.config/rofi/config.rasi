@@ -9,6 +9,7 @@ configuration {
     terminal: "xfce4-terminal";
     sidebar-mode: true;
 }
+@import "~/.config/dotfiles/rofi-font.rasi"
 @theme "default"
 * {
     bg:  #222d31;

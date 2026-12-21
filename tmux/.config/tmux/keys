@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Show prefix hints or search active shortcuts without executing a search result."""
+"""Show prefix hints, list active shortcuts or run a selection in the requesting client."""
 import os
 import re
 import shutil
 import subprocess
 import sys
+from typing import NamedTuple
 
 
 def tmux(*args):
@@ -42,8 +43,8 @@ GROUPS = {
     "Links": "u g [s C-u [o",
     "Search": "G / C-f C-g C-d M-i M-h F f",
     "Clipboard": "y Y C-c C-v = #",
-    "Panes": "h j k l C-h C-j C-k C-a H J K L | - % \" \\ _ o ; q z x ! { } m M E C-o M-o Up Down Left Right",
-    "Windows": "c BSpace n p C-n C-p w , & . < > ' M-n M-p Space M-1 M-2 M-3 M-4 M-5 M-6 M-7 1 2 3 4 5 6 7 8 9 0",
+    "Panes": "h j k l C-h C-j C-k C-a H J K L | - BSpace % \" \\ _ o ; q z x ! { } m M E C-o M-o Up Down Left Right",
+    "Windows": "c n p C-n C-p w , & . < > ' M-n M-p Space M-1 M-2 M-3 M-4 M-5 M-6 M-7 1 2 3 4 5 6 7 8 9 0",
     "Sessions": "O s $ d D ( ) C-s C-r",
     "Plugins": "I U M-u",
     "Tmux": "? [ ] r R :",
@@ -83,6 +84,7 @@ COPY_NOTES = {
     "DoubleClick1Pane": "Copy word", "TripleClick1Pane": "Copy line",
 }
 DIRECTIONS = {"-L": "left", "-R": "right", "-U": "up", "-D": "down"}
+MOUSE_SUFFIXES = ("Pane", "Status", "StatusLeft", "Border")
 
 
 def describe(table, key, command):
@@ -107,6 +109,14 @@ def describe(table, key, command):
     return command
 
 
+class Shortcut(NamedTuple):
+    keys: str
+    group: str
+    text: str
+    table: str
+    key: str
+
+
 def shortcuts():
     prefix = key_name(tmux("display-message", "-p", "#{prefix}"))
     groups = {name: [] for name in (*GROUPS, "Direct")}
@@ -115,7 +125,7 @@ def shortcuts():
     for table, sequence in (("prefix", prefix), ("copy-mode-vi", prefix + " ["), ("root", "")):
         for key, command, note in bindings(table):
             if table == "root":
-                if key.endswith(("Pane", "Status", "StatusLeft", "Border")):
+                if key.endswith(MOUSE_SUFFIXES):
                     continue
                 group, rank = "Direct", 0
             elif table == "copy-mode-vi":
@@ -127,43 +137,89 @@ def shortcuts():
             else:
                 group, rank = order.get(key, ("Tmux", 100))
             keys = (sequence + " " + key_name(key)).strip()
-            groups[group].append((rank, keys, note or describe(table, key, command)))
+            row = Shortcut(keys, group, note or describe(table, key, command), table, key)
+            groups[group].append((rank, row))
 
-    for group, entries in groups.items():
-        for _, keys, text in sorted(entries, key=lambda entry: entry[0]):
-            yield keys, group, text
+    for entries in groups.values():
+        for _, row in sorted(entries, key=lambda entry: entry[0]):
+            yield row
+
+
+def run_binding(client, row):
+    # Close the picker before dispatch so bindings can open another popup or
+    # prompt. Use tmux's actual key tables, including local prefix overrides.
+    args = ["tmux", "display-popup", "-C", "-c", client]
+    if row.table != "root":
+        args += [";", "switch-client", "-c", client, "-T", "prefix"]
+    args += [";", "send-keys", "-K", "-c", client, "--"]
+    if row.table == "copy-mode-vi":
+        args.append("[")
+    args.append(r"\;" if row.key == ";" else row.key)
+    os.execvp("tmux", args)
+
+
+def pick(rows, client):
+    width = shutil.get_terminal_size().columns
+    key_width = 13 if width < 80 else 16
+    footer = "Enter  Run    Ctrl+R  Reminder    Esc  Close" if client else "Enter  Reminder    Esc  Close"
+    lines = []
+    for index, row in enumerate(rows):
+        label = row.text + ("  (mouse only)" if row.key.endswith(MOUSE_SUFFIXES) else "")
+        lines.append(f"{index}\t\033[1;38;5;212m{row.keys:<{key_width}}\033[0m  "
+                     f"\033[38;5;110m{row.group:<10}\033[0m  {label}")
+    # A hidden row number identifies the actual binding independently of its label.
+    fzf = ["fzf", "--ansi", "--exact", "--delimiter=\t", "--with-nth=2.."]
+    options = [
+        "--no-sort", "--layout=reverse", "--info=inline-right", "--cycle", "--wrap",
+        "--print-query", "--accept-nth=1", "--expect=ctrl-r",
+        "--prompt=Search  › ", "--pointer=›", "--bind=ctrl-j:down,ctrl-k:up",
+        "--ghost=Try flash, URL or panes",
+        "--color=fg+:255,bg+:24,hl:222,hl+:222,prompt:117,pointer:212,info:110",
+        f"--header={'Keys':<{key_width}}  Group       Action",
+        "--footer=" + ("↑↓  Move    " if width >= 60 else "") + footer,
+    ]
+    data = "\n".join(lines)
+    env = {**os.environ, "FZF_DEFAULT_OPTS": "", "FZF_DEFAULT_OPTS_FILE": ""}
+    query = ""
+    while True:
+        picker = subprocess.run([*fzf, *options, "--query=" + query], input=data,
+                                text=True, stdout=subprocess.PIPE, env=env)
+        if picker.returncode or not picker.stdout:
+            return None
+        query, action, index = picker.stdout.splitlines()
+        if query:
+            # If input and Enter arrive together fzf can return a stale highlight.
+            # Keep sorting enabled in filter mode to retain the hidden row IDs.
+            result = subprocess.run([*fzf, "--filter=" + query], input=data,
+                                    text=True, stdout=subprocess.PIPE, env=env)
+            matches = [line.partition("\t")[0] for line in result.stdout.splitlines()]
+            if index not in matches:
+                if len(matches) != 1 or not matches[0].isdigit():
+                    continue
+                index = matches[0]
+        return rows[int(index)], action
 
 
 def main():
     rows = list(shortcuts())
     if not sys.stdout.isatty() or not shutil.which("fzf"):
-        listing = "".join(f"{keys:<20} {group:<11} {text}\n" for keys, group, text in rows)
+        listing = "".join(f"{row.keys:<20} {row.group:<11} {row.text}\n" for row in rows)
         if sys.stdout.isatty():
             subprocess.run(["less", "-i"], input=listing, text=True)
         else:
             print(listing, end="")
         return
 
-    width = shutil.get_terminal_size().columns
-    key_width = 13 if width < 80 else 16
-    lines = []
-    for keys, group, text in rows:
-        line = f"\033[1;38;5;212m{keys:<{key_width}}\033[0m  \033[38;5;110m{group:<10}\033[0m  {text}"
-        lines.append(line)
-    picker = subprocess.run([
-        "fzf", "--ansi", "--exact", "--no-sort", "--layout=reverse", "--info=inline-right", "--cycle", "--wrap",
-        "--prompt=Search  › ", "--pointer=›", "--bind=ctrl-j:down,ctrl-k:up",
-        "--ghost=Try flash, URL or panes",
-        "--color=fg+:255,bg+:24,hl:222,hl+:222,prompt:117,pointer:212,info:110",
-        f"--header={'Keys':<{key_width}}  Group       Action",
-        "--footer=" + ("↑↓  Move     Enter  Show shortcut in bar     Esc  Close" if width >= 60
-                       else "Enter  Show keys    Esc  Close"),
-    ], input="\n".join(lines), text=True, stdout=subprocess.PIPE,
-       env={**os.environ, "FZF_DEFAULT_OPTS": "", "FZF_DEFAULT_OPTS_FILE": ""})
-    if picker.returncode == 0 and picker.stdout:
-        client = ["-c", os.environ["KEYS_CLIENT"]] if os.getenv("KEYS_CLIENT") else []
-        reminder = re.sub(r" {2,}", "   ", picker.stdout.strip())
-        tmux("display-message", *client, "-d", "6000", "-l", reminder)
+    client = os.getenv("KEYS_CLIENT")
+    selection = pick(rows, client)
+    if not selection:
+        return
+    row, action = selection
+    if client and not action and not row.key.endswith(MOUSE_SUFFIXES):
+        run_binding(client, row)
+    else:
+        target = ["-c", client] if client else []
+        tmux("display-message", *target, "-d", "6000", "-l", f"{row.keys}   {row.group}   {row.text}")
 
 
 if __name__ == "__main__":

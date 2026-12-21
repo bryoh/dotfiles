@@ -3,7 +3,10 @@
 set $mod Mod1
 set $super Mod4
 
-font pango:SFNS Display, MesloLGS Nerd Font Mono 10
+# The Fonts menu writes an optional machine-local override. i3 expands the
+# selected family in bar.conf, which is read after this include.
+set $ui_font SFNS Display
+include ~/.config/dotfiles/i3-font.conf
 default_border pixel 4
 default_floating_border normal
 hide_edge_borders none
