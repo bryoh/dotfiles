@@ -17,16 +17,15 @@ gaps outer -2
 smart_gaps on
 smart_borders on
 
-# Client colours from Xresources
-set_from_resource $bg-color             color1 #4B5162
-set_from_resource $inactive-bg-color    color2 #383C4A
-set_from_resource $text-color           color7 #5294E2
-set_from_resource $inactive-text-color  color5 #7C818C
-set_from_resource $urgent-bg-color      color6 #E53935
-client.focused          $bg-color           $bg-color          $text-color          #93ef69
-client.unfocused        $inactive-bg-color  $inactive-bg-color $inactive-text-color #93ef69
-client.focused_inactive $inactive-bg-color  $inactive-bg-color $inactive-text-color #93ef69
-client.urgent           $urgent-bg-color    $urgent-bg-color   $text-color          #93ef69
+# Keep focus colours consistent when the wallpaper changes the Xresources palette.
+set $focused_border  #A6E22E
+set $inactive_border #49515A
+set $urgent_border   #FF646C
+#                       border           background       text    indicator        child_border
+client.focused          $focused_border  $focused_border  #20231E $focused_border  $focused_border
+client.unfocused        $inactive_border #34393F          #D8DEE5 $inactive_border $inactive_border
+client.focused_inactive $inactive_border #34393F          #D8DEE5 $inactive_border $inactive_border
+client.urgent           $urgent_border   $urgent_border   #231517 $urgent_border   $urgent_border
 
 # Workspace names shared by shortcuts and window rules
 set $ws1 1
