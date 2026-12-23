@@ -10,7 +10,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from tools import development, discover, links, maintenance, runtime
+from tools import development, discover, links, maintenance, plugins, runtime
 
 
 def inspect(doctor):
@@ -74,6 +74,14 @@ def main():
     profiles = commands.add_parser("install", help="add or refresh optional development tools")
     profiles.add_argument("profiles", nargs="*", metavar="PROFILE", help=", ".join(development.PROFILES))
     profiles.add_argument("--dry-run", action="store_true", help="show the plan without downloading")
+    plugin = commands.add_parser("plugin", help="manage pinned plugins")
+    actions = plugin.add_subparsers(dest="action", required=True)
+    add = actions.add_parser("add", help="declare a plugin and pin its GitHub commit and archive checksum")
+    add.add_argument("target", choices=["tmux"])
+    add.add_argument("repo", metavar="OWNER/REPO", help="public GitHub repository")
+    mode = add.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="preview without downloading or writing files")
+    mode.add_argument("--install", action="store_true", help="also run the shared installer and verify it")
     for command, help_text in (("keys", "find shortcuts and aliases"), ("edit", "find and edit a tracked file")):
         sub = commands.add_parser(command, help=help_text)
         sub.add_argument("query", nargs="*")
@@ -85,6 +93,8 @@ def main():
         maintenance.update()
     elif args.command == "rollback":
         maintenance.rollback(args.runtime_only)
+    elif args.command == "plugin":
+        plugins.add_tmux(args.repo, args.dry_run, args.install)
     elif args.command == "install":
         unknown = set(args.profiles).difference(development.PROFILES)
         if unknown:

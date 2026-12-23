@@ -137,7 +137,7 @@ fi
 dot() {
   case "$1" in
     keys) DOT_ALIASES="${(Fok)aliases}" "$_dot_repo/dot" "$@" ;;
-    doctor|status|update|rollback|install|clean|edit|--help|-h|"") "$_dot_repo/dot" "$@" ;;
+    doctor|status|update|rollback|install|plugin|clean|edit|--help|-h|"") "$_dot_repo/dot" "$@" ;;
     *) # Preserve Graphviz commands such as dot -Tsvg.
       if (( $+commands[dot] )); then command dot "$@"
       else "$_dot_repo/dot" "$@"; fi ;;

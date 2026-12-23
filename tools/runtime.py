@@ -52,14 +52,18 @@ def checksum(file):
     return digest.hexdigest()
 
 
+def fetch(url, destination):
+    subprocess.run(["curl", "-fsSL", "--retry", "2", "--max-time", "180",
+                    "--proto", "=https", url, "-o", destination], check=True)
+
+
 def download(url, sha256, cache):
     file = cache / sha256
     if file.is_file() and checksum(file) == sha256:
         return file
     with tempfile.TemporaryDirectory(dir=cache) as temp:
         part = Path(temp) / "download"
-        subprocess.run(["curl", "-fsSL", "--retry", "2", "--max-time", "180",
-                        "--proto", "=https", url, "-o", part], check=True)
+        fetch(url, part)
         if checksum(part) != sha256:
             raise ValueError(f"Checksum mismatch for {url}")
         part.replace(file)
@@ -147,8 +151,12 @@ def install_tool(name, prefix, temp, cache):
             executable(next(directory.rglob(name)), prefix / "bin" / name)
 
 
+def plugin_url(repo, commit):
+    return f"https://codeload.github.com/{repo}/tar.gz/{commit}"
+
+
 def install_plugin(group, repo, commit, sha256, prefix, cache):
-    archive = download(f"https://codeload.github.com/{repo}/tar.gz/{commit}", sha256, cache)
+    archive = download(plugin_url(repo, commit), sha256, cache)
     if group == "vim":
         group = "vim/pack/dotfiles/start"
     extract(archive, prefix / group / repo.split("/")[1])

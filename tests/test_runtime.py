@@ -52,6 +52,9 @@ class RuntimeTests(unittest.TestCase):
         output = self.command(self.current / "bin/zsh", "-ic",
                               "alias testdot=whoami; dot keys --list testdot")
         self.assertEqual(output.strip(), "Zsh       testdot  alias")
+        output = self.command(self.current / "bin/zsh", "-ic",
+                              "hash dot=/bin/false; dot plugin add tmux example/test-plugin --dry-run")
+        self.assertIn("example/test-plugin", output)
         output = self.command(self.current / "bin/nvim", "--headless", "-i", "NONE",
                               '+lua vim.api.nvim_exec_autocmds("User", {pattern="VeryLazy"})',
                               "+doautocmd InsertEnter",

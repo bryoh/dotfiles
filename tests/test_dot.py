@@ -6,13 +6,14 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import unittest
 
 REPO = Path(__file__).resolve().parents[1]
 
 
-class CommandTests(unittest.TestCase):
+class DotTestCase(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -34,6 +35,14 @@ class CommandTests(unittest.TestCase):
     def dot(self, *args, success=True):
         return self.command(self.repo / "dot", *args, success=success)
 
+    def copy_cli(self, destination):
+        for directory in ("tools", "development"):
+            shutil.copytree(REPO / directory, destination / directory,
+                            ignore=shutil.ignore_patterns(".pixi", "__pycache__"))
+        shutil.copy(REPO / "dot", destination)
+
+
+class CommandTests(DotTestCase):
     def release(self, char, root=None, name=""):
         folder = (root or self.root) / (name + char * 12 + "-12345678")
         folder.mkdir(parents=True)
@@ -111,10 +120,7 @@ class CommandTests(unittest.TestCase):
         self.upstream = self.home / "upstream"
         self.repo = self.home / "checkout"
         self.command("git", "init", "-b", "main", self.upstream)
-        for directory in ("tools", "development"):
-            shutil.copytree(REPO / directory, self.upstream / directory,
-                            ignore=shutil.ignore_patterns(".pixi", "__pycache__"))
-        shutil.copy(REPO / "dot", self.upstream)
+        self.copy_cli(self.upstream)
         (self.upstream / "profiles").mkdir()
         (self.upstream / "profiles/common.json").write_text("[]")
         # The installer has separate integration tests. Avoid downloads here.
@@ -170,3 +176,97 @@ class CommandTests(unittest.TestCase):
         before = self.rev()
         self.assertIn("fast-forward", self.dot("update", success=False))
         self.assertEqual(self.rev(), before)
+
+
+class PluginTests(DotTestCase):
+    plugin = "example/tmux-test"
+    commit = "a" * 40
+
+    def setUp(self):
+        super().setUp()
+        self.repo = self.home / "checkout"
+        self.copy_cli(self.repo)
+        self.config = self.repo / "tmux/.tmux.conf"
+        self.config.parent.mkdir()
+        shutil.copy(REPO / "tmux/.tmux.conf", self.config)
+        self.lock = self.repo / "tools/plugins.lock.json"
+        self.before = self.config.read_text(), self.lock.read_text()
+        self.env["PATH"] = f"{self.home}:{self.env['PATH']}"
+        self.calls = self.home / "calls"
+        self.archive = self.home / "plugin.tar.gz"
+        with tarfile.open(self.archive, "w:gz") as archive:
+            entry = tarfile.TarInfo(f"tmux-test-{self.commit}/test.tmux")
+            entry.mode = 0o755
+            archive.addfile(entry)
+        for path, command in (
+            (self.home / "git", f'echo "{self.commit} HEAD"'),
+            (self.home / "curl", 'while [ "$1" != -o ]; do shift; done\ncp "$HOME/plugin.tar.gz" "$2"'),
+            (self.repo / "stow-dotfiles", 'test "$PWD" = "$HOME/checkout"'),
+        ):
+            path.write_text(f'#!/bin/sh -e\necho "{path.name} $*" >> "$HOME/calls"\n{command}\n')
+            path.chmod(0o755)
+
+    def add(self, *options, repo=None, success=True):
+        return self.dot("plugin", "add", "tmux", repo or self.plugin, *options, success=success)
+
+    def test_preview_and_invalid_names_never_download_or_write(self):
+        self.assertIn(self.plugin, self.add("--dry-run"))
+        self.assertFalse(self.root.exists())
+        for repo in ("../bad", "a/b/c", "bad/repo'", "user/..", "user/example.git", "other/tmux-yank"):
+            self.add(repo=repo, success=False)
+        self.assertEqual((self.config.read_text(), self.lock.read_text()), self.before)
+        self.assertFalse(self.calls.exists())
+
+    def test_add_pins_the_download_and_install_reuses_it(self):
+        comment = "# set -g @plugin 'tmux-plugins/tmux-continuum'\n"
+        self.config.write_text(comment + self.before[0])
+        self.add()
+        expected = json.loads(self.before[1])
+        sha = hashlib.sha256(self.archive.read_bytes()).hexdigest()
+        expected["tmux"][self.plugin] = {"commit": self.commit, "sha256": sha}
+        self.assertEqual(json.loads(self.lock.read_text()), expected)
+        self.assertEqual((self.home / ".cache/dotfiles" / sha).read_bytes(), self.archive.read_bytes())
+        anchor = "set -g @plugin 'tmux-plugins/tmux-continuum'"
+        config = comment + self.before[0].replace(anchor, f"set -g @plugin '{self.plugin}'\n{anchor}")
+        self.assertEqual(self.config.read_text(), config)
+        calls = self.calls.read_text().splitlines()
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0], f"git ls-remote https://github.com/{self.plugin}.git HEAD")
+        self.assertIn(f"https://codeload.github.com/{self.plugin}/tar.gz/{self.commit}", calls[1])
+        self.assertIn("already pinned", self.add("--install", repo=self.plugin.upper()))
+        self.assertEqual(self.calls.read_text().splitlines(), calls + ["stow-dotfiles ", "stow-dotfiles --check"])
+        self.assertEqual(self.config.read_text(), config)
+        self.assertEqual(json.loads(self.lock.read_text()), expected)
+
+    def test_existing_declaration_or_pin_is_preserved(self):
+        config = f"set -g @plugin '{self.plugin}'\n" + self.before[0]
+        self.config.write_text(config)
+        self.add()
+        self.assertEqual(self.config.read_text(), config)
+        calls = self.calls.read_text()
+        lock = self.lock.read_text()
+        self.config.write_text(self.before[0])
+        self.add()
+        self.assertIn(self.plugin, self.config.read_text())
+        self.assertEqual(self.lock.read_text(), lock)
+        self.assertEqual(self.calls.read_text(), calls)
+
+    def test_missing_head_does_not_download_or_edit(self):
+        (self.home / "git").write_text("#!/bin/sh\necho 'abc HEAD'\n")
+        self.assertIn("full commit", self.add(success=False))
+        self.assertFalse(self.calls.exists())
+        self.assertEqual((self.config.read_text(), self.lock.read_text()), self.before)
+
+    def test_failed_download_or_invalid_plugin_leaves_both_files_untouched(self):
+        for failure in ("missing archive", "bad archive", "no plugin"):
+            with self.subTest(failure=failure):
+                if failure == "missing archive":
+                    self.archive.unlink()
+                elif failure == "bad archive":
+                    self.archive.write_bytes(b"invalid")
+                else:
+                    with tarfile.open(self.archive, "w:gz") as archive:
+                        archive.addfile(tarfile.TarInfo("plugin/non-executable.tmux"))
+                self.add("--install", success=False)
+                self.assertEqual((self.config.read_text(), self.lock.read_text()), self.before)
+                self.assertNotIn("stow-dotfiles", self.calls.read_text())

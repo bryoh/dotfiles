@@ -58,12 +58,27 @@ Run `./dot` from this checkout or use `dot` anywhere in a new interactive Zsh se
 | `dot edit` | Find a tracked configuration file and open it in `$EDITOR` |
 | `dot edit zsh/.zshrc` | Open a specific tracked file directly |
 | `dot install python cpp go` | Add the named development profiles on this machine |
+| `dot plugin add tmux OWNER/REPO` | Add a public GitHub plugin to tmux and pin its commit and archive checksum |
 | `dot update` | Fetch the tracked branch, fast-forward, install and check the result |
 | `dot rollback` | Return to the checkout and tool selection saved by the last successful update |
 | `dot rollback --runtime-only` | Switch to the previous intact tool release while keeping the current configuration files |
 | `dot clean` | Preview old installations. Add `--cache` to include obsolete, checksum-verified downloads |
 
 `dot keys` reads the running tmux server and Neovim's global mappings, with checked-in fallbacks. Neovim rows use `n`, `x`, `i` and `t` for normal, visual, insert and terminal modes. Zsh contributes alias names and shared functions. The [shortcut guide](docs/i3-keybindings.md) supplies LazyGit commands and the Manjaro desktop shortcuts.
+
+### Add a tmux plugin
+
+Use a plugin you trust that ships an executable `*.tmux` file at the repository root. Preview the change offline with `--dry-run`, then add the plugin and review the diff from the checkout.
+
+```sh
+dot plugin add tmux tmux-plugins/tmux-prefix-highlight --dry-run
+dot plugin add tmux tmux-plugins/tmux-prefix-highlight
+git diff -- tmux/.tmux.conf tools/plugins.lock.json
+```
+
+The command declares the plugin in `tmux/.tmux.conf` and saves the default branch's current commit and the archive's SHA-256 in `tools/plugins.lock.json`. Running it again keeps the existing pin. Commit both files together to share the plugin across machines.
+
+Add `--install` on the first run or after review to run `./stow-dotfiles` and `./stow-dotfiles --check`. Then press your tmux prefix followed by `r` (default `] r`) to reload. The managed setup leaves TPM's `prefix I` binding disabled.
 
 ### Safe updates
 
